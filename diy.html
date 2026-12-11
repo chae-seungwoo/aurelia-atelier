@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make a Strand — Aurelia Atelier</title>
+  <meta name="description" content="Choose beads, arrange a bracelet and keep your own design at Aurelia Atelier." />
+  <meta name="theme-color" content="#f3ecdf">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles-v3.css">
+  <link rel="stylesheet" href="assets/css/diy.css">
+</head>
+<body data-page="diy">
+  <div data-layout="header"></div>
+  <main class="diy-page">
+    <section class="diy-intro container">
+      <p class="eyebrow eyebrow--center">C line · Make it your own</p>
+      <h1>Start with a feeling.<br><em>Build it bead by bead.</em></h1>
+      <p>Choose from the studio palette, arrange your strand, and give it a name. Your design stays in this browser until you decide what to do with it.</p>
+    </section>
+
+    <section class="diy-workbench container" aria-label="Bead strand designer">
+      <div class="diy-stage-column">
+        <div class="diy-stage-head">
+          <div><p class="eyebrow">Your worktable</p><h2 data-preview-name>Your new strand</h2></div>
+          <label class="diy-wrist">Wrist size
+            <select data-wrist-size aria-label="Choose wrist size">
+              <option value="14">14 cm</option><option value="15">15 cm</option><option value="16" selected>16 cm</option><option value="17">17 cm</option><option value="18">18 cm</option>
+            </select>
+          </label>
+        </div>
+        <div class="diy-preview-wrap">
+          <div class="diy-ring" data-ring-preview role="list" aria-label="Beads in your strand. Drag to reorder or select two beads to swap.">
+            <svg class="diy-rope" viewBox="0 0 292 292" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="diyRopeGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#e4cda2"></stop>
+                  <stop offset=".28" stop-color="#b99561"></stop>
+                  <stop offset=".52" stop-color="#8f6d42"></stop>
+                  <stop offset=".76" stop-color="#caaa78"></stop>
+                  <stop offset="1" stop-color="#a98552"></stop>
+                </linearGradient>
+                <filter id="diyRopeShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#25261f" flood-opacity=".18"></feDropShadow>
+                </filter>
+              </defs>
+              <circle class="diy-rope-shadow" cx="146" cy="146" r="124"></circle>
+              <circle class="diy-rope-under" cx="146" cy="146" r="124"></circle>
+              <path class="diy-rope-strand diy-rope-strand--a" d=""></path>
+              <path class="diy-rope-strand diy-rope-strand--b" d=""></path>
+              <path class="diy-rope-tail" d="M137 22C109 7 78 17 64 41"></path>
+              <g class="diy-clasp">
+                <rect x="136" y="14" width="20" height="11" rx="5.5"></rect>
+                <circle cx="146" cy="19.5" r="2.1"></circle>
+              </g>
+            </svg>
+            <div class="diy-bead-layer" data-bead-layer role="presentation"></div>
+          </div>
+          <div class="diy-ring-empty" data-ring-empty><span>◦</span><p>Your first bead can go anywhere.</p></div>
+          <p class="diy-fit" data-fit-message>Choose beads to begin. Confirmed bead sizes are needed for a length estimate.</p>
+          <p class="diy-preview-count"><span data-bead-count>0</span> beads · <span data-estimated-length>Length: confirmed on enquiry</span></p>
+        </div>
+        <div class="diy-controls">
+          <button class="btn btn--outline" type="button" data-undo disabled>Undo</button>
+          <button class="btn btn--outline" type="button" data-clear>Start over</button>
+          <p>Reorder with drag and drop, or select two beads in the list to swap their places.</p>
+        </div>
+        <ol class="diy-sequence" data-sequence-list aria-label="Bead order"></ol>
+
+        <details class="diy-pricing-setup">
+          <summary>Set confirmed bead sizes and prices</summary>
+          <p>Values are blank until the studio confirms them. Entries you make here are saved only in this browser and used by the estimator.</p>
+          <label class="diy-fee-field">Stringing / assembly fee
+            <input type="number" min="0" step="0.01" inputmode="decimal" data-assembly-fee placeholder="on enquiry" aria-label="Stringing or assembly fee">
+          </label>
+          <div class="diy-price-config" data-price-config></div>
+        </details>
+
+        <div class="diy-name-row">
+          <label for="design-name">Name your strand</label>
+          <input id="design-name" type="text" maxlength="60" data-design-name placeholder="A name for this little arrangement">
+        </div>
+        <section class="diy-completion" aria-label="Save or add your design">
+          <div class="diy-total"><span>Estimated total</span><strong data-diy-total>On enquiry</strong><small>Beads + assembly fee · shipping confirmed on enquiry</small></div>
+          <div class="diy-completion-actions">
+            <button class="btn btn--outline" type="button" data-save-design>Save design</button>
+            <button class="btn" type="button" data-add-design>Add design to cart <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
+          </div>
+          <p class="diy-status" data-diy-status role="status" aria-live="polite"></p>
+        </section>
+        <details class="diy-saved-details">
+          <summary>Saved on this device <span data-saved-count>0</span></summary>
+          <div data-saved-list></div>
+        </details>
+      </div>
+
+      <aside class="diy-library">
+        <div class="diy-library-head"><p class="eyebrow">The bead library</p><h2>Choose your colours.</h2><p>Palette and names are visual starting points. Actual material, size and price are marked for confirmation.</p></div>
+        <div class="diy-recipes" aria-label="Starting recipes">
+          <span>Begin with a recipe</span>
+          <div data-recipe-buttons></div>
+        </div>
+        <div class="diy-filters" aria-label="Filter beads">
+          <label>Material<select data-filter-material><option value="all">All materials</option></select></label>
+          <label>Colour<select data-filter-color><option value="all">All colours</option></select></label>
+          <label>Meaning<select data-filter-meaning><option value="all">All meanings</option></select></label>
+          <label>Price<select data-filter-price><option value="all">All prices</option><option value="pending">Price pending</option><option value="configured">Price entered</option></select></label>
+        </div>
+        <div class="diy-materials" data-materials-grid></div>
+        <div class="diy-handmade-note">
+          <p><strong>Made by hand, after your choices are set.</strong></p>
+          <p>Preparation and dispatch: confirmed on enquiry. Bead library shown here is a replaceable palette study; material and stock are not confirmed.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div data-layout="footer"></div>
+  <div data-layout="overlays"></div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/diy-data.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/cart-ui.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/diy.js"></script>
+</body>
+</html>

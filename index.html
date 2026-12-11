@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Atelier — A story for the moment</title>
+  <meta name="description" content="Aurelia Atelier gathers small jewellery stories, everyday palette studies and a bead-by-bead DIY worktable.">
+  <meta name="theme-color" content="#f3ecdf">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/parisienne-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/hero-collection.jpg" as="image">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles-v3.css">
+</head>
+<body data-page="home">
+
+  <section class="intro-cover" data-intro-cover hidden aria-label="Welcome to Aurelia Atelier">
+    <div class="intro-top">
+      <span>Aurelia Atelier</span>
+      <span>The first edit · 2026</span>
+    </div>
+
+    <div class="intro-grid">
+      <div class="intro-copy">
+        <svg class="intro-star icon" aria-hidden="true"><use href="#i-star"/></svg>
+        <p class="intro-eyebrow">A small atelier · stories, colour, your own hands</p>
+        <h1 class="intro-wordmark">Aurelia<span>Atelier</span></h1>
+        <p class="intro-slogan">A little room<br><em>to be where you are.</em></p>
+        <p class="intro-note">Find a story, choose a colour, or make an arrangement that feels like yours.</p>
+        <button class="intro-enter" type="button" data-intro-enter>
+          <span class="intro-script">Unveil the beauty that is yours</span>
+          <span class="intro-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
+        </button>
+      </div>
+
+      <figure class="intro-visual">
+        <img src="assets/img/hero-collection.jpg" alt="Studio still life of three finished necklaces on warm linen" width="840" height="1270">
+        <figcaption><span>Studio still life</span><span>No. 01</span></figcaption>
+
+        <div class="intro-seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <path id="coverSealPath" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/>
+            </defs>
+            <g class="seal-spin">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(169,133,82,.55)" stroke-width=".8"/>
+              <text>
+                <textPath href="#coverSealPath" startOffset="1%">HANDMADE · SMALL BATCH · MADE ONCE ·</textPath>
+              </text>
+            </g>
+            <g fill="none" stroke="#a98552" stroke-width="1">
+              <circle cx="60" cy="60" r="23"/>
+              <path d="M60 44c.7 7.4 4.6 11.3 12 12-7.4.7-11.3 4.6-12 12-.7-7.4-4.6-11.3-12-12 7.4-.7 11.3-4.6 12-12Z"/>
+            </g>
+          </svg>
+        </div>
+      </figure>
+    </div>
+
+    <div class="intro-foot">
+      <span>Hand-knotted · small batch</span>
+      <span>Made once, for you</span>
+    </div>
+  </section>
+
+  <div class="intro-lens" data-intro-lens aria-hidden="true"></div>
+
+  <div data-layout="header"></div>
+
+  <main id="main-content">
+    <section class="hero hero--entry" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A small atelier for the moment you are in</p>
+          <h1 id="hero-title">Find a little room<br>to <em>feel your own pace</em>.</h1>
+          <p class="hero-lede">
+            Come for a colour, a small story, or the simple pleasure of choosing each bead yourself.
+            The studio is growing one considered piece at a time.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="shop.html">
+              Explore by feeling
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="link" href="#story">Our story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="hero-proof">
+            <span>Stories to keep</span>
+            <span>DIY, bead by bead</span>
+            <span>Small atelier</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img src="assets/img/hero-collection.jpg" alt="Three finished necklaces with rose, green and apricot beads on a linen studio tray" width="840" height="1270">
+          </div>
+
+          <div class="hero-stamp" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <defs>
+                <path id="stampPath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/>
+              </defs>
+              <text>
+                <textPath href="#stampPath" startOffset="2%">HANDMADE · SMALL BATCH · MADE ONCE ·</textPath>
+              </text>
+              <g fill="none" stroke="#a98552" stroke-width="1">
+                <circle cx="50" cy="50" r="21"/>
+                <path d="M50 35c.6 6.2 3.8 9.4 10 10-6.2.6-9.4 3.8-10 10-.6-6.2-3.8-9.4-10-10 6.2-.6 9.4-3.8 10-10Z"/>
+              </g>
+            </svg>
+          </div>
+
+          <a class="hero-card hero-card--coming" href="shop.html">
+            <span class="idx">No. 01 — The first edit</span>
+            <h3>A piece for this moment</h3>
+            <p>Stories · palette studies · your own design</p>
+            <span class="hero-card-link">Find your way in →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust" aria-label="Studio promises">
+      <div class="container trust-inner">
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> Handmade in small batches</div>
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg> Three Signature stories</div>
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg> Made by hand · timing to be confirmed</div>
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Checkout is a review only</div>
+      </div>
+    </div>
+
+    <section class="products-section" id="edit" aria-labelledby="edit-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">A line · Signature</p>
+            <h2 id="edit-title">Stories for the day you are having</h2>
+          </div>
+          <div class="head-side">
+            <p class="head-note">Three finished pieces, each with its own small story. Let a theme lead you, then follow the colour that stays with you.</p>
+            <a class="link head-link" href="shop.html">Meet the Signature stories <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+
+        <div class="product-grid product-grid--three product-grid--custom" data-featured-products></div>
+      </div>
+    </section>
+
+    <section class="atelier-themes" aria-labelledby="themes-title">
+      <div class="container">
+        <div class="section-head"><div><p class="eyebrow">Start with a feeling</p><h2 id="themes-title">Choose the moment, then the beads</h2></div><p class="head-note">A theme is a place to begin, not a promise about what a piece can do.</p></div>
+        <div class="theme-grid" data-theme-grid></div>
+      </div>
+    </section>
+
+    <section class="diy-home" aria-labelledby="diy-home-title">
+      <div class="container diy-home-grid">
+        <div class="diy-home-copy"><p class="eyebrow">C line · Your hands, your arrangement</p><h2 id="diy-home-title">The studio table is<br><em>open to you.</em></h2><p>Choose a bead, turn it around the ring, change your mind, and start again. The DIY worktable is where the next small edition can begin.</p><a class="btn" href="diy.html">Make a strand <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="diy-home-note"><span class="diy-home-orbit" aria-hidden="true">✳</span><p>Choose · arrange · name</p><small>Save a design in this browser, see the full bead list in your cart, and keep exploring at your own pace.</small></div>
+      </div>
+    </section>
+
+    <section class="essentials-home" aria-labelledby="essentials-title">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="essentials-title">Small colour, everyday company</h2></div><p class="head-note">Short, easy palette studies for layering or a first piece. Product construction, prices and availability are being finalised.</p></div><div class="essential-grid" data-essentials-grid></div></div>
+    </section>
+
+    <section class="categories" aria-labelledby="cat-title">
+      <div class="container">
+        <div class="cat-head">
+          <p class="eyebrow eyebrow--center">02 — Explore the studio</p>
+          <h2 id="cat-title">Find your forever piece</h2>
+          <p>The first edit begins with necklaces. Other forms will take shape in the studio in their own time.</p>
+        </div>
+
+        <div class="cat-grid">
+          <a class="cat" href="shop.html?category=necklaces">
+            <span class="cat-circle">
+              <img src="assets/img/sq-jade.jpg" alt="Green and warm metal necklace detail" width="480" height="480">
+            </span>
+            <span class="cat-label">Necklaces</span>
+            <span class="cat-sub">Three finished pieces</span>
+          </a>
+
+          <a class="cat" href="shop.html?category=bracelets">
+            <span class="cat-circle">
+              <span class="cat-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>In progress</span></span>
+            </span>
+            <span class="cat-label">Bracelets</span>
+            <span class="cat-sub">Next batch — in progress</span>
+          </a>
+
+          <a class="cat" href="shop.html?category=rings">
+            <span class="cat-circle">
+              <span class="cat-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>In progress</span></span>
+            </span>
+            <span class="cat-label">Rings</span>
+            <span class="cat-sub">New category — in progress</span>
+          </a>
+
+          <a class="cat cat--all" href="shop.html">
+            <span class="cat-circle">
+              <span class="cat-inner">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                <span>Shop all</span>
+              </span>
+            </span>
+            <span class="cat-label">The First Edit</span>
+            <span class="cat-sub">Every finished piece</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="look" id="look" aria-labelledby="look-title">
+      <div class="container look-grid">
+        <div class="look-media">
+          <img src="assets/img/banner-jade.jpg" alt="Close-up of green patterned beads and warm metal spacers" width="1400" height="665">
+          <button class="hotspot hotspot--one is-active" type="button" aria-label="Detail: warm-toned accents">
+            01
+            <span class="hotspot-tip"><strong>Warm-toned accents</strong>A small detail in the colour composition.</span>
+          </button>
+          <button class="hotspot hotspot--two" type="button" aria-label="Detail: patterned beads">
+            02
+            <span class="hotspot-tip"><strong>Patterned beads</strong>Colour and texture up close.</span>
+          </button>
+          <button class="hotspot hotspot--three" type="button" aria-label="Detail: made once">
+            03
+            <span class="hotspot-tip"><strong>Made once</strong>Each strand is finished by hand.</span>
+          </button>
+        </div>
+
+        <div class="look-copy">
+          <p class="eyebrow eyebrow--light">A closer look</p>
+          <h2 id="look-title">A colour can<br><em>hold a story.</em></h2>
+          <p class="look-lede">
+            Notice a patterned bead, an apricot shade, or the way one colour changes beside another. Each small detail can bring your attention back to the moment in front of you.
+          </p>
+
+          <div class="look-note">
+            <p class="look-note-eyebrow">From the first edit</p>
+            <p>Meet the three Signature stories, try an everyday palette study, or begin with a recipe you can change bead by bead.</p>
+            <a class="link look-note-link" href="shop.html">Explore by feeling <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+
+          <div class="look-meta">
+            <span>Finished pieces · Small batch</span>
+            <span class="swatches" aria-label="Colour: green, gold and cream">
+              <span class="swatch swatch--jade"></span>
+              <span class="swatch swatch--gold"></span>
+              <span class="swatch swatch--cream"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="story-title">
+      <div class="container story-grid">
+        <div class="story-collage">
+          <img class="story-main" src="assets/img/product-apricot.jpg" alt="Apricot beaded necklace on warm linen" width="800" height="600">
+          <img class="story-small" src="assets/img/sq-rose.jpg" alt="Rose-toned necklace detail" width="480" height="480">
+          <span class="story-stamp" aria-hidden="true">
+            <svg class="icon"><use href="#i-sun"/></svg>
+          </span>
+        </div>
+
+        <div class="story-copy">
+            <p class="eyebrow">Our story</p>
+          <h2 id="story-title">Old beads.<br><em>New stories.</em></h2>
+          <p>
+            Aurelia Atelier is a small jewellery studio shaped by colour, story and the pleasure of choosing carefully. We want a piece to meet an ordinary moment as naturally as it meets a special one.
+          </p>
+          <p>
+            A rose shade beside green. Apricot beside cream. Our first stories begin with three finished necklaces; the worktable now opens that same act of arranging to you.
+          </p>
+          <p class="story-sign">— The Aurelia Studio</p>
+
+          <div class="story-stats">
+            <div class="story-stat">
+              <span class="num">01</span>
+              <strong>Made once</strong>
+              <span>Finished by hand</span>
+            </div>
+            <div class="story-stat">
+              <span class="num">02</span>
+              <strong>Hand-knotted</strong>
+              <span>Made slowly</span>
+            </div>
+            <div class="story-stat">
+              <span class="num">03</span>
+              <strong>Small batch</strong>
+              <span>Made in studio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="manifesto" aria-labelledby="manifesto-title">
+      <div class="manifesto-inner">
+        <p class="eyebrow eyebrow--light eyebrow--center">The Aurelia promise</p>
+        <h2 id="manifesto-title">A story to keep.<br><em>A strand to make.</em></h2>
+        <p>Follow a finished story or choose each bead yourself. Leave room for a small arrangement to become your own.</p>
+        <a class="btn btn--ghost-light" href="about.html">Inside the studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section class="instagram" id="journal" aria-labelledby="journal-title">
+      <div class="container">
+        <div class="insta-head">
+          <div>
+            <p class="eyebrow">05 — The journal, in pictures</p>
+            <h2 id="journal-title">Follow the studio</h2>
+          </div>
+          <span class="insta-handle">@aurelia.atelier · link to be configured</span>
+        </div>
+
+        <div class="insta-grid">
+          <div class="insta-item">
+            <img src="assets/img/detail-rose.jpg" alt="Rose necklace detail" width="720" height="540">
+          </div>
+          <div class="insta-item">
+            <img src="assets/img/detail-jade.jpg" alt="Green necklace detail" width="720" height="540">
+          </div>
+          <div class="insta-item">
+            <img src="assets/img/detail-apricot.jpg" alt="Apricot necklace detail" width="720" height="540">
+          </div>
+          <div class="insta-item">
+            <img src="assets/img/gallery-jade-3.jpg" alt="Studio still life of the first edit" width="800" height="600">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="coming-home" aria-labelledby="coming-title">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">Coming soon · In the Atelier</p><h2 id="coming-title">Notes from the worktable</h2></div><p class="head-note">A glimpse of ideas taking shape. No prices or launch dates have been set.</p></div><div class="coming-grid" data-coming-grid></div></div>
+    </section>
+
+    <section class="newsletter" id="newsletter" aria-labelledby="newsletter-title">
+      <div class="container newsletter-grid">
+        <div class="newsletter-copy">
+          <p class="eyebrow">The list</p>
+          <h2 id="newsletter-title">A note when<br>the studio grows.</h2>
+          <p>New pieces are released in small numbers. Join the list for first look, studio notes and the occasional love letter to a very good bead.</p>
+        </div>
+        <div>
+          <form class="newsletter-form" action="#" method="post" data-newsletter novalidate>
+            <label class="visually-hidden" for="email">Email address</label>
+            <input id="email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+            <button type="submit">Join the list <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
+          <p class="form-note">No noise. Unsubscribe anytime.</p>
+          <div class="form-status" data-form-message hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-layout="footer"></div>
+  <div data-layout="overlays"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/cart-ui.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Aurelia Atelier</title>
+  <meta name="description" content="Review your Aurelia Atelier edit and delivery details. Payment is not connected yet.">
+  <meta name="theme-color" content="#f3ecdf">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles-v3.css">
+</head>
+<body data-page="checkout">
+
+  <div data-layout="header"></div>
+
+  <main class="checkout-page">
+    <div class="container">
+      <div class="checkout-grid">
+        <div class="checkout-main">
+          <p class="eyebrow">Checkout</p>
+          <h1>Delivery details.</h1>
+          <p class="checkout-intro">This checkout is a review step. Payment is not connected yet, so no order will be placed and no payment will be taken.</p>
+
+          <form data-checkout-form novalidate>
+            <div class="form-section">
+              <h2>Contact</h2>
+              <div class="form-grid">
+                <div class="field field--wide">
+                  <label for="checkout-email">Email</label>
+                  <input id="checkout-email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                  <label for="checkout-first">First name</label>
+                  <input id="checkout-first" name="firstName" type="text" autocomplete="given-name" required>
+                </div>
+                <div class="field">
+                  <label for="checkout-last">Last name</label>
+                  <input id="checkout-last" name="lastName" type="text" autocomplete="family-name" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2>Delivery</h2>
+              <div class="form-grid">
+                <div class="field field--wide">
+                  <label for="checkout-address">Address</label>
+                  <input id="checkout-address" name="address" type="text" autocomplete="street-address" required>
+                </div>
+                <div class="field">
+                  <label for="checkout-city">City</label>
+                  <input id="checkout-city" name="city" type="text" autocomplete="address-level2" required>
+                </div>
+                <div class="field">
+                  <label for="checkout-postal">Postal code</label>
+                  <input id="checkout-postal" name="postal" type="text" autocomplete="postal-code" required>
+                </div>
+                <div class="field field--wide">
+                  <label for="checkout-country">Country</label>
+                  <select id="checkout-country" name="country" autocomplete="country-name" required>
+                    <option value="">Select a country</option>
+                    <option value="US">United States</option>
+                    <option value="GB">United Kingdom</option>
+                    <option value="AU">Australia</option>
+                    <option value="CA">Canada</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+                <div class="field field--wide">
+                  <label for="checkout-notes">Order notes (optional)</label>
+                  <textarea id="checkout-notes" name="notes" placeholder="Gift note, delivery question, anything we should know."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2>Shipping</h2>
+              <div class="field">
+                <label for="checkout-shipping">Method</label>
+                <select id="checkout-shipping" name="shipping" required>
+                  <option value="">Select a shipping method</option>
+                  <option value="standard">Standard — rate to be confirmed</option>
+                </select>
+              </div>
+              <p class="summary-note">Shipping rates will be shown here once the studio's carrier rates are connected.</p>
+            </div>
+
+            <div class="form-section">
+              <h2>Payment</h2>
+              <div class="checkout-payment-note">
+                <strong>Payment provider not connected.</strong><br>
+                No payment fields are shown and no charge will be made. Connect Shopify Payments, Stripe or PayPal and set <code>paymentProvider</code> / <code>checkoutEnabled</code> in <code>config.js</code> to enable live payment.
+              </div>
+              <button class="btn checkout-submit" type="submit">Review checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+
+            <div class="checkout-result" data-checkout-result hidden></div>
+          </form>
+        </div>
+
+        <aside class="checkout-summary" data-checkout-summary>
+          <p class="eyebrow">Order review</p>
+          <h2>Your edit</h2>
+          <p class="summary-note">Your bag is loading.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div data-layout="footer"></div>
+  <div data-layout="overlays"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/cart-ui.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
+

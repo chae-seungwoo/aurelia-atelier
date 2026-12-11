@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Aurelia Atelier</title>
+  <meta name="description" content="Contact the Aurelia Atelier studio about a piece, a custom strand or an order.">
+  <meta name="theme-color" content="#f3ecdf">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles-v3.css">
+</head>
+<body data-page="contact">
+
+  <div data-layout="header"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow eyebrow--center">Contact</p>
+        <h1>Write to the studio.</h1>
+        <p>Questions about a finished piece, a custom strand or a future order — start here.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="contact-grid">
+        <aside class="contact-aside">
+          <p class="eyebrow">The studio</p>
+          <h2>Small studio.<br>Real replies.</h2>
+          <p>Tell us which piece caught your eye, or what you would like to have made. We read every message ourselves.</p>
+          <p class="contact-note">Contact endpoint not connected yet<br>Messages are validated, but not sent until a real endpoint is configured.</p>
+        </aside>
+
+        <form class="contact-form" data-contact-form novalidate>
+          <div class="form-grid">
+            <div class="field field--wide">
+              <label for="contact-name">Name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field field--wide">
+              <label for="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field field--wide">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" placeholder="Which piece are you writing about?" required></textarea>
+            </div>
+          </div>
+          <button class="btn" type="submit">Send message <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div data-layout="footer"></div>
+  <div data-layout="overlays"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/cart-ui.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
