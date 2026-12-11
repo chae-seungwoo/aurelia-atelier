@@ -30,7 +30,7 @@
   };
   let items = clean(readRaw());
   const formatMoney = (value) => {
-    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "On enquiry";
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "TBC";
     return new Intl.NumberFormat(config.locale || "en-US", { style: "currency", currency: config.currency || "USD" }).format(Number(value));
   };
   const asLine = (row) => {

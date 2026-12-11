@@ -215,7 +215,7 @@
       </div>
       <div class="cart-body" data-cart-body></div>
       <div class="cart-foot">
-        <div class="cart-subtotal"><span>Subtotal</span><span data-cart-subtotal>On enquiry</span></div>
+        <div class="cart-subtotal"><span>Subtotal</span><span data-cart-subtotal>TBC</span></div>
         <a class="btn" href="checkout.html" data-cart-checkout>Checkout ${icon("arrow")}</a>
         <a class="cart-view-link" href="cart.html">View full bag</a>
         <button class="cart-clear" type="button" data-cart-clear>Clear edit</button>
