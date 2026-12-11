@@ -31,7 +31,7 @@
   };
 
   const priceLabel = (product) => {
-    if (product.price === null || product.price === undefined) return "Price on enquiry";
+    if (product.price === null || product.price === undefined) return "Price TBC";
     return money(product.price);
   };
 
@@ -43,14 +43,14 @@
         : Number(product.stock) > 0
           ? Number(product.stock)
           : 1;
-    const total = line.lineTotal === null ? "On enquiry" : money(line.lineTotal);
+    const total = line.lineTotal === null ? "TBC" : money(line.lineTotal);
     const diy = line.diyDesign;
     const diyDetails = diy ? `
       <div class="cart-line-diy">
         <strong>Beads in your strand · exact order</strong>
-        <ol>${diy.sequence.map((bead) => `<li>${escape(bead.name)} · ${escape(bead.material || "Studio palette")}${bead.diameterMm == null ? " · size on enquiry" : ` · ${bead.diameterMm} mm`}</li>`).join("")}</ol>
+        <ol>${diy.sequence.map((bead) => `<li>${escape(bead.name)} · ${escape(bead.material || "TODO: 待补充")}${bead.diameterMm == null ? " · size TODO: 待补充" : ` · ${bead.diameterMm} mm`}</li>`).join("")}</ol>
         <p><strong>Quantity by bead</strong> ${beadQuantities(diy).map((bead) => `${escape(bead.name)} × ${bead.quantity}`).join(" · ")}</p>
-        <span>Wrist ${escape(diy.wristSizeCm)} cm · length ${diy.estimatedLengthMm == null ? "on enquiry" : `${diy.estimatedLengthMm} mm`} · hand assembly and dispatch confirmed on enquiry</span>
+        <span>Wrist ${escape(diy.wristSizeCm)} cm · length ${diy.estimatedLengthMm == null ? "TODO: 待补充" : `${diy.estimatedLengthMm} mm`} · hand assembly and dispatch TODO: 待补充</span>
       </div>` : "";
 
     return `
@@ -114,7 +114,7 @@
     if (!snapshot.items.length) {
       body.classList.remove("has-item");
       body.innerHTML = emptyMarkup(true);
-      if (subtotal) subtotal.textContent = "On enquiry";
+      if (subtotal) subtotal.textContent = "TBC";
       if (checkout) {
         checkout.classList.add("is-disabled");
         checkout.setAttribute("aria-disabled", "true");
@@ -127,7 +127,7 @@
     body.innerHTML = snapshot.items.map((line) => itemMarkup(line, false)).join("");
     body.classList.add("has-item");
 
-    if (subtotal) subtotal.textContent = snapshot.subtotal === null ? "On enquiry" : money(snapshot.subtotal);
+    if (subtotal) subtotal.textContent = snapshot.subtotal === null ? "TBC" : money(snapshot.subtotal);
     if (checkout) {
       checkout.classList.remove("is-disabled");
       checkout.removeAttribute("aria-disabled");
@@ -153,9 +153,9 @@
         <aside class="cart-summary">
           <p class="eyebrow">Your edit</p>
           <h2>${snapshot.count} ${snapshot.count === 1 ? "piece" : "pieces"}</h2>
-          <div class="summary-row"><span>Subtotal</span><span>${snapshot.subtotal === null ? "On enquiry" : money(snapshot.subtotal)}</span></div>
+          <div class="summary-row"><span>Subtotal</span><span>${snapshot.subtotal === null ? "TBC" : money(snapshot.subtotal)}</span></div>
           <div class="summary-row"><span>Shipping</span><span>Calculated at checkout</span></div>
-          <div class="summary-row summary-row--total"><span>Total</span><span>${snapshot.subtotal === null ? "On enquiry" : money(snapshot.subtotal)}</span></div>
+          <div class="summary-row summary-row--total"><span>Total</span><span>${snapshot.subtotal === null ? "TBC" : money(snapshot.subtotal)}</span></div>
           <a class="btn summary-checkout" href="checkout.html">Checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <p class="summary-note">${pricingNote()}</p>
           <button class="cart-clear" type="button" data-cart-clear>Clear edit</button>
@@ -192,16 +192,16 @@
             </div>
             <div>
               <p>${escape(line.product.name)}</p>
-              <small>${line.lineTotal === null ? "Price on enquiry" : money(line.lineTotal)}</small>
-              ${line.diyDesign ? `<div class="cart-line-diy"><strong>Beads in order</strong><ol>${line.diyDesign.sequence.map((bead) => `<li>${escape(bead.name)} · ${escape(bead.material || "Studio palette")}</li>`).join("")}</ol><p><strong>Quantity by bead</strong> ${beadQuantities(line.diyDesign).map((bead) => `${escape(bead.name)} × ${bead.quantity}`).join(" · ")}</p><span>Wrist ${escape(line.diyDesign.wristSizeCm)} cm · length ${line.diyDesign.estimatedLengthMm == null ? "on enquiry" : `${line.diyDesign.estimatedLengthMm} mm`} · dispatch confirmed on enquiry</span></div>` : ""}
+              <small>${line.lineTotal === null ? "Price TBC" : money(line.lineTotal)}</small>
+              ${line.diyDesign ? `<div class="cart-line-diy"><strong>Beads in order</strong><ol>${line.diyDesign.sequence.map((bead) => `<li>${escape(bead.name)} · ${escape(bead.material || "TODO: 待补充")}</li>`).join("")}</ol><p><strong>Quantity by bead</strong> ${beadQuantities(line.diyDesign).map((bead) => `${escape(bead.name)} × ${bead.quantity}`).join(" · ")}</p><span>Wrist ${escape(line.diyDesign.wristSizeCm)} cm · length ${line.diyDesign.estimatedLengthMm == null ? "TODO: 待补充" : `${line.diyDesign.estimatedLengthMm} mm`} · dispatch TODO: 待补充</span></div>` : ""}
             </div>
           </div>`
           )
           .join("")}
       </div>
-      <div class="summary-row"><span>Subtotal</span><span>${snapshot.subtotal === null ? "On enquiry" : money(snapshot.subtotal)}</span></div>
+      <div class="summary-row"><span>Subtotal</span><span>${snapshot.subtotal === null ? "TBC" : money(snapshot.subtotal)}</span></div>
       <div class="summary-row"><span>Shipping</span><span>Rate to be confirmed</span></div>
-      <div class="summary-row summary-row--total"><span>Total</span><span>${snapshot.subtotal === null ? "On enquiry" : money(snapshot.subtotal)}</span></div>
+      <div class="summary-row summary-row--total"><span>Total</span><span>${snapshot.subtotal === null ? "TBC" : money(snapshot.subtotal)}</span></div>
       <p class="summary-note">${pricingNote()}</p>`;
   };
 

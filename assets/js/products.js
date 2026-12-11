@@ -1,5 +1,5 @@
 /* Aurelia Atelier — one source for confirmed catalogue facts and editorial copy.
-   Unknown business details stay null / explicitly marked as unconfirmed. */
+   Unknown business details stay null / explicitly marked TODO. */
 window.AURELIA_CATEGORIES = [
   { id: "necklaces", name: "Necklaces", description: "The Signature first edit." }
 ];
@@ -14,8 +14,8 @@ window.AURELIA_PRODUCTS = [
     story: "The morning does not always arrive all at once. Sometimes it is only a pale light at the edge of the curtains, and the decision to begin with one kind thing. This strand gathers rose-toned beads and warm accents into a gentle rhythm, each colour allowed to keep its own quiet. It was imagined for the days when you want to meet yourself without a list of things to fix. Wear it close to a familiar shirt, or let it accompany a slower start. It asks for nothing more than a little room to begin again.",
     forMoment: "For a new chapter, a thoughtful gift, or a morning you would like to meet gently.",
     materialMeaning: "The rose and warm-metal palette is a visual note of tenderness and welcome; it is a design meaning, not a material or wellness claim.",
-    materials: "Confirmed on enquiry", dimensions: "Confirmed on enquiry", stock: null,
-    stockLabel: "Availability: on enquiry", published: true, isNew: false,
+    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
+    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
     badge: "Signature · 01", sortOrder: 1, themes: ["self-kindness", "slow-down"]
   },
   {
@@ -27,8 +27,8 @@ window.AURELIA_PRODUCTS = [
     story: "There is a particular quiet in looking through leaves: the world is still moving, but the eye finds one small place to rest. A Quiet Green Hour takes its cue from patterned green beads and warm accents, arranged with enough variation to feel collected rather than exact. The story is not about escaping a busy day; it is about carrying a small reminder to pause inside it. Wear it for a walk, a desk-side afternoon, or a visit with someone who makes you feel at home. Its green is a colour to notice, not a promise to change how you feel.",
     forMoment: "For a walk between plans, a considered present, or an ordinary afternoon that deserves a pause.",
     materialMeaning: "Green pattern and warm accents suggest a pocket of visual calm; the exact bead and finding materials remain to be confirmed.",
-    materials: "Confirmed on enquiry", dimensions: "Confirmed on enquiry", stock: null,
-    stockLabel: "Availability: on enquiry", published: true, isNew: false,
+    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
+    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
     badge: "Signature · 02", sortOrder: 2, themes: ["slow-down", "good-wishes"]
   },
   {
@@ -40,8 +40,8 @@ window.AURELIA_PRODUCTS = [
     story: "A first warm day can be ordinary: the walk home takes the longer route, a window stays open, a cup of tea cools beside a book. The First Warm Day brings apricot and cream tones together in a light, sunlit arrangement, with room for each shade to show. It was imagined as a keepsake for people who collect small comforts rather than grand occasions. Give it to someone beginning a new season, or wear it when you want colour near your collar without needing to make a statement. The beads hold a palette and a memory, not a promise of a particular outcome.",
     forMoment: "For a personal milestone, an easy weekend, or a gift that says I thought of you.",
     materialMeaning: "Apricot and cream are used here as a warm, hopeful colour story; bead composition and metal type are still unconfirmed.",
-    materials: "Confirmed on enquiry", dimensions: "Confirmed on enquiry", stock: null,
-    stockLabel: "Availability: on enquiry", published: true, isNew: false,
+    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
+    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
     badge: "Signature · 03", sortOrder: 3, themes: ["self-kindness", "good-wishes"]
   }
 ];

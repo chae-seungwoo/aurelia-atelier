@@ -495,6 +495,91 @@
       spawnRipple(rect.left + rect.width / 2, rect.top + rect.height / 2);
     });
   });
+
+  /* ---------------------------------------------------------------------
+     Hotspots in Look section
+     --------------------------------------------------------------------- */
+  const hotspots = $$(".hotspot");
+  if (hotspots.length) {
+    hotspots.forEach((pin) => {
+      pin.addEventListener("click", () => {
+        hotspots.forEach((other) => other.classList.toggle("is-active", other === pin));
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+     Scroll progress hairline, hero depth parallax & editorial reveals
+     --------------------------------------------------------------------- */
+  if (!reducedMotion.matches) {
+    const progressBar = document.createElement("div");
+    progressBar.className = "scroll-progress";
+    progressBar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progressBar);
+
+    const hero = $(".hero");
+    let ticking = false;
+    const syncScrollMotion = () => {
+      ticking = false;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      progressBar.style.setProperty("--scroll-progress", ratio.toFixed(4));
+
+      if (hero) {
+        const offset = Math.min(28, Math.max(-12, window.scrollY * 0.045));
+        hero.style.setProperty("--hero-parallax", `${offset.toFixed(1)}px`);
+      }
+    };
+
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncScrollMotion);
+      }
+    }, { passive: true });
+    syncScrollMotion();
+  }
+
+  const revealTargets = $$(
+    ".trust-item, .section-head, .product, .theme-card, .diy-home-copy, .diy-home-studio, .essential-card, .cat, .look-media, .look-copy, .story-collage, .story-copy, .manifesto-inner, .insta-item, .coming-card, .newsletter-grid"
+  );
+
+  if (revealTargets.length) {
+    revealTargets.forEach((el, idx) => {
+      el.setAttribute("data-reveal", "");
+      el.style.setProperty("--reveal-delay", `${(idx % 4) * 65}ms`);
+    });
+
+    if ("IntersectionObserver" in window && !reducedMotion.matches) {
+      const revealInView = () => {
+        const thresholdY = window.innerHeight * 0.96;
+        revealTargets.forEach((el) => {
+          if (el.classList.contains("is-revealed")) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= thresholdY && rect.bottom >= 0) {
+            el.classList.add("is-revealed");
+          }
+        });
+      };
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+              entry.target.classList.add("is-revealed");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+      window.addEventListener("scroll", revealInView, { passive: true });
+      window.requestAnimationFrame(revealInView);
+    } else {
+      revealTargets.forEach((el) => el.classList.add("is-revealed"));
+    }
+  }
 })();
 
 

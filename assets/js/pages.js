@@ -7,40 +7,25 @@
   const config = window.AURELIA_CONFIG || {};
   const products = () => (window.AURELIA_PRODUCTS || []).filter((item) => item.published).sort((a, b) => a.sortOrder - b.sortOrder);
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  const money = (value) => store ? store.formatMoney(value) : "On enquiry";
+  const money = (value) => store ? store.formatMoney(value) : "TBC";
   const href = (product) => `product.html?id=${encodeURIComponent(product.id)}`;
-  const priceLabel = (product) => product.price == null ? "Price on enquiry" : money(product.price);
+  const priceLabel = (product) => product.price == null ? "Price TBC" : money(product.price);
   const card = (product) => `
     <article class="product signature-card">
       <a class="product-media" href="${href(product)}" aria-label="Read the story of ${escape(product.name)}">
-        <img src="${product.image}" alt="${escape(product.alt || product.name)}" width="480" height="480" loading="lazy">
+        <img src="${product.image}" alt="${escape(product.alt || product.name)}" width="480" height="480" loading="lazy" data-product-id="${escape(product.id)}">
         <span class="badge">${escape(product.badge)}</span><span class="quick">Read its story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
       </a>
       <div class="product-info"><div><h3><a href="${href(product)}">${escape(product.name)}</a></h3><p class="product-material">${escape(product.promise)}</p></div><p class="price">${priceLabel(product)}</p></div>
       <div class="product-meta"><span>${escape(product.forMoment.split(",")[0])}</span><span>Signature story</span></div>
     </article>`;
   const essentialCard = (item) => `
-    <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="440" height="440" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price &amp; availability: on enquiry</p><a class="link" href="diy.html">Try this palette in DIY <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
+    <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="440" height="440" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price, material &amp; availability: TODO: 待补充</p><a class="link" href="diy.html">Try this palette in DIY <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
   const themeCard = (theme) => `<a class="theme-card" href="shop.html?theme=${encodeURIComponent(theme.id)}"><span class="theme-index">A small ritual</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Explore the palette →</span></a>`;
-  const customCard = `
-    <article class="product product--custom">
-      <div class="custom-card">
-        <div>
-          <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
-          <p class="custom-eyebrow">Made to order</p>
-          <h3>The Custom Strand</h3>
-          <p>Choose a palette, a length and a feeling. We will compose a single strand around you.</p>
-        </div>
-        <a class="custom-link" href="diy.html">
-          Design your strand
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-        </a>
-      </div>
-    </article>`;
 
   function renderHome() {
     const featured = $("[data-featured-products]");
-    if (featured) featured.innerHTML = products().map(card).join("") + (featured.classList.contains("product-grid--custom") ? customCard : "");
+    if (featured) featured.innerHTML = products().map(card).join("");
     const themes = $("[data-theme-grid]");
     if (themes) themes.innerHTML = (window.AURELIA_THEMES || []).map(themeCard).join("");
     const essentials = $("[data-essentials-grid]");
@@ -67,7 +52,7 @@
     } else if (view === "essentials") {
       list = [];
       heading = "Essentials · daily palette studies";
-      copy = "Short, simple colour companions for everyday wear and layering. These are design studies; price, material and availability are being finalised.";
+      copy = "Short, simple colour companions for everyday wear and layering. These are design studies; price, material and availability are TODO: 待补充.";
     } else if (view === "new") {
       heading = "New in the studio";
       copy = "The first edit, gathered around feeling and small rituals.";
@@ -135,21 +120,26 @@
     mount.innerHTML = `
       <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="shop.html">Shop</a><span class="sep">/</span><span>${escape(product.name)}</span></nav>
-        <div class="pdp-grid"><div class="pdp-gallery"><div class="pdp-main"><img src="${gallery[0]}" alt="${escape(product.alt)}" width="800" height="800" data-pdp-main><span class="badge pdp-badge">${escape(product.badge)}</span></div><div class="pdp-thumbs">${gallery.map((src, i) => `<button class="pdp-thumb${i === 0 ? " is-active" : ""}" type="button" data-pdp-thumb data-full="${src}" aria-label="View image ${i + 1}"><img src="${src}" alt="" width="300" height="300"></button>`).join("")}</div><p class="pdp-note">Studio photograph · colour may vary slightly</p></div>
-          <div class="pdp-info"><p class="eyebrow">A story from the Signature line</p><h1>${escape(product.name)}</h1><p class="pdp-promise">${escape(product.promise)}</p><p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Confirmed on enquiry"}</span></p>
+        <div class="pdp-grid"><div class="pdp-gallery"><div class="pdp-main"><img src="${gallery[0]}" alt="${escape(product.alt)}" width="800" height="800" data-pdp-main data-product-id="${escape(product.id)}"><span class="badge pdp-badge">${escape(product.badge)}</span></div><div class="pdp-thumbs">${gallery.map((src, i) => `<button class="pdp-thumb${i === 0 ? " is-active" : ""}" type="button" data-pdp-thumb data-full="${src}" aria-label="View image ${i + 1}"><img src="${src}" alt="" width="300" height="300"></button>`).join("")}</div><p class="pdp-note">Studio photograph · colour may vary slightly</p></div>
+          <div class="pdp-info"><p class="eyebrow">A story from the Signature line</p><h1>${escape(product.name)}</h1><p class="pdp-promise">${escape(product.promise)}</p><p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Price: TODO: 待补充"}</span></p>
             <div class="pdp-story-copy"><h2>A small story</h2><p>${escape(product.story)}</p><h3>For this moment</h3><p>${escape(product.forMoment)}</p><h3>Material &amp; meaning</h3><p>${escape(product.materialMeaning)}</p></div>
-            <div class="pdp-facts"><h2>Practical details</h2><dl><div><dt>Materials</dt><dd>${escape(product.materials)}</dd></div><div><dt>Length / dimensions</dt><dd>${escape(product.dimensions)}</dd></div><div><dt>Availability</dt><dd>${escape(product.stockLabel)}</dd></div><div><dt>Preparation &amp; dispatch</dt><dd>Confirmed on enquiry</dd></div><div><dt>Shipping</dt><dd>Confirmed on enquiry</dd></div></dl></div>
+            <div class="pdp-facts"><h2>Practical details</h2><dl><div><dt>Materials</dt><dd>${escape(product.materials)}</dd></div><div><dt>Length / dimensions</dt><dd>${escape(product.dimensions)}</dd></div><div><dt>Availability</dt><dd>${escape(product.stockLabel)}</dd></div><div><dt>Preparation &amp; dispatch</dt><dd>TODO: 待补充</dd></div><div><dt>Shipping</dt><dd>TODO: 待补充</dd></div></dl></div>
             <div class="pdp-buy"><button class="btn" type="button" data-add-to-cart data-id="${product.id}">Add to your edit <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button></div>
-            <p class="template-hint">This first edit is available to preview in your local cart. Checkout remains a review only; price and availability are confirmed on enquiry.</p>
+            <p class="template-hint">This first edit is available to preview in your local cart. Price, material details and stock are TODO: 待补充; checkout remains a review only.</p>
             <p class="pdp-diy-link">Would you like to choose each bead yourself? <a href="diy.html">Build a strand in the Atelier →</a></p>
           </div></div>
       </div>
       <section class="related"><div class="container"><div class="section-head"><div><p class="eyebrow">More to sit with</p><h2>Another story, another palette</h2></div><a class="link head-link" href="shop.html">Explore the themes →</a></div><div class="product-grid product-grid--three">${related.map(card).join("")}</div></div></section>`;
     $$("[data-pdp-thumb]", mount).forEach((thumb) => thumb.addEventListener("click", () => {
       const main = $("[data-pdp-main]", mount);
-      main.src = thumb.dataset.full;
+      if (main.getAttribute("src") === thumb.dataset.full) return;
       $$("[data-pdp-thumb]", mount).forEach((item) => item.classList.remove("is-active"));
       thumb.classList.add("is-active");
+      main.classList.add("is-swapping");
+      window.setTimeout(() => {
+        main.src = thumb.dataset.full;
+        main.classList.remove("is-swapping");
+      }, 150);
     }));
   }
 

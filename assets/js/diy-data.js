@@ -1,18 +1,18 @@
 /* Replace this illustrative bead library with confirmed studio inventory.
    All unverified material names, diameters and prices are null by design. */
 window.AURELIA_BEADS = [
-  { id: "rose-cloud", name: "Rose Cloud", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Rose", meaning: "A soft note of welcome", theme: "self-kindness", swatch: "#c98e8a" },
-  { id: "blush-petal", name: "Blush Petal", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Rose", meaning: "A small beginning", theme: "self-kindness", swatch: "#dfb0a5" },
-  { id: "warm-sand", name: "Warm Sand", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Neutral", meaning: "Room to take your time", theme: "slow-down", swatch: "#c7b397" },
-  { id: "green-leaf", name: "Green Leaf", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Green", meaning: "A pocket of green", theme: "slow-down", swatch: "#758268" },
-  { id: "olive-window", name: "Olive Window", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Green", meaning: "A moment to look again", theme: "slow-down", swatch: "#929579" },
-  { id: "honey-note", name: "Honey Note", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Gold tone", meaning: "A wish sent warmly", theme: "good-wishes", swatch: "#bd965b" },
-  { id: "cream-day", name: "Cream Day", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Neutral", meaning: "A little breathing room", theme: "slow-down", swatch: "#e4d7c2" },
-  { id: "apricot-dawn", name: "Apricot Dawn", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Apricot", meaning: "A warm thought for later", theme: "good-wishes", swatch: "#dc9f75" },
-  { id: "rain-soft", name: "Rain Soft", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Blue grey", meaning: "A quieter pace", theme: "slow-down", swatch: "#8c9a9a" },
-  { id: "petal-light", name: "Petal Light", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Cream", meaning: "A note of kindness", theme: "self-kindness", swatch: "#e6cdbb" },
-  { id: "olive-gift", name: "Olive Gift", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Green", meaning: "Thinking of you", theme: "good-wishes", swatch: "#61705e" },
-  { id: "apricot-hour", name: "Apricot Hour", material: "Studio palette", diameterMm: null, unitPrice: null, color: "Apricot", meaning: "A bright little pause", theme: "self-kindness", swatch: "#d88768" }
+  { id: "rose-cloud", name: "Rose Cloud", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Rose", meaning: "A soft note of welcome", theme: "self-kindness", swatch: "#c98e8a" },
+  { id: "blush-petal", name: "Blush Petal", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Rose", meaning: "A small beginning", theme: "self-kindness", swatch: "#dfb0a5" },
+  { id: "warm-sand", name: "Warm Sand", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Neutral", meaning: "Room to take your time", theme: "slow-down", swatch: "#c7b397" },
+  { id: "green-leaf", name: "Green Leaf", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Green", meaning: "A pocket of green", theme: "slow-down", swatch: "#758268" },
+  { id: "olive-window", name: "Olive Window", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Green", meaning: "A moment to look again", theme: "slow-down", swatch: "#929579" },
+  { id: "honey-note", name: "Honey Note", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Gold tone", meaning: "A wish sent warmly", theme: "good-wishes", swatch: "#bd965b" },
+  { id: "cream-day", name: "Cream Day", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Neutral", meaning: "A little breathing room", theme: "slow-down", swatch: "#e4d7c2" },
+  { id: "apricot-dawn", name: "Apricot Dawn", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Apricot", meaning: "A warm thought for later", theme: "good-wishes", swatch: "#dc9f75" },
+  { id: "rain-soft", name: "Rain Soft", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Blue grey", meaning: "A quieter pace", theme: "slow-down", swatch: "#8c9a9a" },
+  { id: "petal-light", name: "Petal Light", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Cream", meaning: "A note of kindness", theme: "self-kindness", swatch: "#e6cdbb" },
+  { id: "olive-gift", name: "Olive Gift", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Green", meaning: "Thinking of you", theme: "good-wishes", swatch: "#61705e" },
+  { id: "apricot-hour", name: "Apricot Hour", material: "TODO: 待补充", diameterMm: null, unitPrice: null, color: "Apricot", meaning: "A bright little pause", theme: "self-kindness", swatch: "#d88768" }
 ];
 
 window.AURELIA_RECIPES = [
