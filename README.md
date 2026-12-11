@@ -24,20 +24,6 @@ On the DIY page, open **Set confirmed bead sizes and prices** to enter studio-co
 
 Essentials shown on the site are named palette studies, not confirmed SKUs or stock. The Coming Soon notes have no price or launch date. Newsletter/contact endpoints, social URLs, email, shipping rates, production timing and final policy text remain unconfigured. Checkout validates and reviews details locally; it does not place an order or take payment.
 
-## DIY worktable
-
-`diy.html` is a local-first bead editor built around a circular cord:
-
-- The ring is an SVG braided rope with two woven strands, a small clasp and a loose end.
-- Adding a bead from the library creates a **flying bead** that travels from the swatch to the ring, then settles with a small bounce.
-- Existing beads **FLIP** to their new positions instead of jumping.
-- Applying a recipe places its beads **one at a time**, with staggered flight and a soft rope tug on each landing.
-- The rope draws itself in on page load; motion is disabled under `prefers-reduced-motion`.
-- All original DIY functions remain: recipes, filters, drag/swap, undo, clear, name, save, load, pricing setup and add-to-cart.
-
-Implementation files: `assets/js/diy.js`, `assets/css/diy.css`, `assets/js/diy-data.js`.
-The homepage Custom Strand card now links directly to `diy.html`, and the same link is in the header and footer.
-
 ## Existing pages
 
 `index.html`, `shop.html`, `product.html?id=rose-01`, `cart.html`, `checkout.html`, `diy.html`, `about.html`, `contact.html`, `faq.html`, `shipping.html`, `returns.html`, `privacy.html`, and `terms.html`.

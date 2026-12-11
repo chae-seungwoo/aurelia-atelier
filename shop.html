@@ -5,12 +5,12 @@
   <title>Shop by feeling — Aurelia Atelier</title><meta name="description" content="Explore Signature jewellery stories, everyday Essentials palette studies and notes from the Aurelia Atelier." />
   <meta name="theme-color" content="#f3ecdf"><link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/fonts.css"><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/styles-v3.css">
+  <link rel="stylesheet" href="assets/css/fonts.css"><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/styles-v3.css"><link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body data-page="shop">
   <div data-layout="header"></div>
   <main>
-    <div class="site-notice"><strong>A note from the studio:</strong> Our first edit is a small preview collection. Prices are being finalised — to reserve a piece, write to us via Contact. Checkout is a preview only.</div>
+    <div class="site-notice"><strong>A note from the studio:</strong> Signature prices and product materials are TODO: 待补充. Essentials are palette studies, not confirmed inventory. Checkout is a local review only.</div>
     <section class="shop-hero" aria-labelledby="shop-title"><div class="container"><p class="eyebrow eyebrow--center">Find a way into the atelier</p><h1 id="shop-title" data-shop-heading>Pieces for the moments in between</h1><p data-shop-copy>Three Signature stories, a few everyday palette studies, and room to make something of your own.</p></div></section>
     <nav class="shop-filters" aria-label="Explore the studio">
       <a class="shop-filter is-active" href="shop.html" data-shop-filter data-filter-value="all">All stories</a>
@@ -23,10 +23,10 @@
       <a class="shop-filter" href="diy.html" data-filter-value="diy">Make a strand</a>
     </nav>
     <section class="shop-body" aria-label="Signature stories"><div class="container"><div class="shop-meta"><span><strong data-shop-count>3 Signature stories</strong></span><span>Follow a feeling · read each story</span></div><div class="product-grid product-grid--shop" data-shop-grid></div><div class="theme-recipe" data-theme-recipe></div></div></section>
-    <section class="shop-body shop-subsection" id="shop-essentials" aria-labelledby="shop-essentials-title" hidden><div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="shop-essentials-title">Everyday palette studies</h2></div><p class="head-note">One line of company per palette. Product, material and price details are being finalised.</p></div><div class="essential-grid" data-shop-essentials></div></div></section>
+    <section class="shop-body shop-subsection" id="shop-essentials" aria-labelledby="shop-essentials-title" hidden><div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="shop-essentials-title">Everyday palette studies</h2></div><p class="head-note">One line of company per palette. Product, material and price details are still TODO: 待补充.</p></div><div class="essential-grid" data-shop-essentials></div></div></section>
     <section class="shop-body shop-subsection" id="shop-coming" aria-labelledby="shop-coming-title" hidden><div class="container"><div class="section-head"><div><p class="eyebrow">Coming Soon · In the Atelier</p><h2 id="shop-coming-title">A few notes from the table</h2></div><p class="head-note">Ideas, without a price or a date attached.</p></div><div class="coming-grid" data-shop-coming></div></div></section>
-    <section class="shop-diy-invite"><div class="container"><p class="eyebrow">C line · DIY</p><h2>The next design can be yours.</h2><p>Choose beads, reorder them, estimate the strand and add the complete bead list to your cart.</p><a class="btn" href="diy.html">Open the worktable <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></section>
+    <section class="shop-diy-invite"><div class="container"><p class="eyebrow">C line · DIY</p><h2>The next design can be yours.</h2><p>Drag beads onto a single silk cord, rearrange them freely, tie your strand and add the bead list to your cart.</p><a class="btn" href="diy.html">Open the Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></section>
   </main>
   <div data-layout="footer"></div><div data-layout="overlays"></div>
-  <script src="assets/js/config.js"></script><script src="assets/js/products.js"></script><script src="assets/js/store.js"></script><script src="assets/js/layout.js"></script><script src="assets/js/cart-ui.js"></script><script src="assets/js/pages.js"></script><script src="assets/js/main.js"></script>
+  <script src="assets/js/config.js"></script><script src="assets/js/products.js"></script><script src="assets/js/store.js"></script><script src="assets/js/layout.js"></script><script src="assets/js/cart-ui.js"></script><script src="assets/js/pages.js"></script><script src="assets/js/main.js"></script><script src="assets/js/motion.js"></script>
 </body></html>

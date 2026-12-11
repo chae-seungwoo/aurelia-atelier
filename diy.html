@@ -2,123 +2,161 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Make a Strand — Aurelia Atelier</title>
-  <meta name="description" content="Choose beads, arrange a bracelet and keep your own design at Aurelia Atelier." />
-  <meta name="theme-color" content="#f3ecdf">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Bead Studio — Aurelia Atelier</title>
+  <meta name="description" content="One silk cord, a tray of beads and your own hands. Drag beads onto the cord, arrange them, then tie your strand at Aurelia Atelier.">
+  <meta name="theme-color" content="#efe6d6">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/styles-v3.css">
-  <link rel="stylesheet" href="assets/css/diy.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
+  <link rel="stylesheet" href="assets/css/studio.css">
 </head>
-<body data-page="diy">
-  <div data-layout="header"></div>
-  <main class="diy-page">
-    <section class="diy-intro container">
-      <p class="eyebrow eyebrow--center">C line · Make it your own</p>
-      <h1>Start with a feeling.<br><em>Build it bead by bead.</em></h1>
-      <p>Choose from the studio palette, arrange your strand, and give it a name. Your design stays in this browser until you decide what to do with it.</p>
-    </section>
-
-    <section class="diy-workbench container" aria-label="Bead strand designer">
-      <div class="diy-stage-column">
-        <div class="diy-stage-head">
-          <div><p class="eyebrow">Your worktable</p><h2 data-preview-name>Your new strand</h2></div>
-          <label class="diy-wrist">Wrist size
-            <select data-wrist-size aria-label="Choose wrist size">
-              <option value="14">14 cm</option><option value="15">15 cm</option><option value="16" selected>16 cm</option><option value="17">17 cm</option><option value="18">18 cm</option>
-            </select>
-          </label>
-        </div>
-        <div class="diy-preview-wrap">
-          <div class="diy-ring" data-ring-preview role="list" aria-label="Beads in your strand. Drag to reorder or select two beads to swap.">
-            <svg class="diy-rope" viewBox="0 0 292 292" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="diyRopeGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#e4cda2"></stop>
-                  <stop offset=".28" stop-color="#b99561"></stop>
-                  <stop offset=".52" stop-color="#8f6d42"></stop>
-                  <stop offset=".76" stop-color="#caaa78"></stop>
-                  <stop offset="1" stop-color="#a98552"></stop>
-                </linearGradient>
-                <filter id="diyRopeShadow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#25261f" flood-opacity=".18"></feDropShadow>
-                </filter>
-              </defs>
-              <circle class="diy-rope-shadow" cx="146" cy="146" r="124"></circle>
-              <circle class="diy-rope-under" cx="146" cy="146" r="124"></circle>
-              <path class="diy-rope-strand diy-rope-strand--a" d=""></path>
-              <path class="diy-rope-strand diy-rope-strand--b" d=""></path>
-              <path class="diy-rope-tail" d="M137 22C109 7 78 17 64 41"></path>
-              <g class="diy-clasp">
-                <rect x="136" y="14" width="20" height="11" rx="5.5"></rect>
-                <circle cx="146" cy="19.5" r="2.1"></circle>
-              </g>
-            </svg>
-            <div class="diy-bead-layer" data-bead-layer role="presentation"></div>
-          </div>
-          <div class="diy-ring-empty" data-ring-empty><span>◦</span><p>Your first bead can go anywhere.</p></div>
-          <p class="diy-fit" data-fit-message>Choose beads to begin. Confirmed bead sizes are needed for a length estimate.</p>
-          <p class="diy-preview-count"><span data-bead-count>0</span> beads · <span data-estimated-length>Length: confirmed on enquiry</span></p>
-        </div>
-        <div class="diy-controls">
-          <button class="btn btn--outline" type="button" data-undo disabled>Undo</button>
-          <button class="btn btn--outline" type="button" data-clear>Start over</button>
-          <p>Reorder with drag and drop, or select two beads in the list to swap their places.</p>
-        </div>
-        <ol class="diy-sequence" data-sequence-list aria-label="Bead order"></ol>
-
-        <details class="diy-pricing-setup">
-          <summary>Set confirmed bead sizes and prices</summary>
-          <p>Values are blank until the studio confirms them. Entries you make here are saved only in this browser and used by the estimator.</p>
-          <label class="diy-fee-field">Stringing / assembly fee
-            <input type="number" min="0" step="0.01" inputmode="decimal" data-assembly-fee placeholder="on enquiry" aria-label="Stringing or assembly fee">
-          </label>
-          <div class="diy-price-config" data-price-config></div>
-        </details>
-
-        <div class="diy-name-row">
-          <label for="design-name">Name your strand</label>
-          <input id="design-name" type="text" maxlength="60" data-design-name placeholder="A name for this little arrangement">
-        </div>
-        <section class="diy-completion" aria-label="Save or add your design">
-          <div class="diy-total"><span>Estimated total</span><strong data-diy-total>On enquiry</strong><small>Beads + assembly fee · shipping confirmed on enquiry</small></div>
-          <div class="diy-completion-actions">
-            <button class="btn btn--outline" type="button" data-save-design>Save design</button>
-            <button class="btn" type="button" data-add-design>Add design to cart <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
-          </div>
-          <p class="diy-status" data-diy-status role="status" aria-live="polite"></p>
-        </section>
-        <details class="diy-saved-details">
-          <summary>Saved on this device <span data-saved-count>0</span></summary>
-          <div data-saved-list></div>
-        </details>
+<body data-page="diy" class="studio-body">
+  <div class="bs-app" data-studio>
+    <header class="bs-top">
+      <a class="bs-back" href="index.html" aria-label="Back to Aurelia Atelier home">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+        <span class="bs-logo">Aurelia<small>Atelier</small></span>
+      </a>
+      <div class="bs-title">
+        <span class="bs-eyebrow">The bead studio · one cord</span>
+        <input class="bs-name" type="text" maxlength="60" data-design-name placeholder="Name your strand" aria-label="Name your strand" autocomplete="off">
       </div>
+      <div class="bs-top-actions">
+        <button class="bs-pill" type="button" data-open-sheet="saved">Saved <span class="bs-pill-count" data-saved-count>0</span></button>
+        <button class="bs-pill bs-hide-sm" type="button" data-open-sheet="prices">Sizes &amp; prices</button>
+        <button class="bs-round" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn bead sounds on" title="Bead sounds">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="bs-wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+        </button>
+        <button class="bs-round bs-cart" type="button" data-open-cart aria-label="Open shopping bag">
+          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="bs-cart-count" data-cart-count>0</span>
+        </button>
+      </div>
+    </header>
 
-      <aside class="diy-library">
-        <div class="diy-library-head"><p class="eyebrow">The bead library</p><h2>Choose your colours.</h2><p>Palette and names are visual starting points. Actual material, size and price are marked for confirmation.</p></div>
-        <div class="diy-recipes" aria-label="Starting recipes">
-          <span>Begin with a recipe</span>
-          <div data-recipe-buttons></div>
+    <main class="bs-main" id="main-content">
+      <section class="bs-stage" data-stage tabindex="0" aria-label="Bead cord. Drag beads from the library onto the cord. With the cord focused, use arrow keys to choose a bead, Shift plus arrows to move it, Delete to remove it." aria-describedby="bs-help">
+        <div class="bs-stage-mark" aria-hidden="true"><span>No. 01</span><span>Silk cord · hand-knotted</span></div>
+        <div class="bs-empty" data-empty>
+          <p>Drag a bead onto the cord</p>
+          <small>or tap one to thread it from the needle end</small>
         </div>
-        <div class="diy-filters" aria-label="Filter beads">
-          <label>Material<select data-filter-material><option value="all">All materials</option></select></label>
-          <label>Colour<select data-filter-color><option value="all">All colours</option></select></label>
-          <label>Meaning<select data-filter-meaning><option value="all">All meanings</option></select></label>
-          <label>Price<select data-filter-price><option value="all">All prices</option><option value="pending">Price pending</option><option value="configured">Price entered</option></select></label>
+        <div class="bs-coach" data-coach aria-hidden="true">
+          <span class="bs-coach-bead"></span>
+          <span class="bs-coach-hand"></span>
         </div>
-        <div class="diy-materials" data-materials-grid></div>
-        <div class="diy-handmade-note">
-          <p><strong>Made by hand, after your choices are set.</strong></p>
-          <p>Preparation and dispatch: confirmed on enquiry. Bead library shown here is a replaceable palette study; material and stock are not confirmed.</p>
+        <div class="bs-tip" data-tip hidden></div>
+        <p id="bs-help" class="visually-hidden">Pull the empty cord to make it sway. Drag a bead off the cord and let go to remove it. Double-click a bead to slide it off.</p>
+      </section>
+
+      <aside class="bs-hud" aria-label="Your strand">
+        <div class="bs-hud-block bs-meter">
+          <div class="bs-meter-head"><span>Length</span><strong data-length-label>0 mm</strong></div>
+          <div class="bs-meter-bar" aria-hidden="true"><span data-meter-fill></span><i class="bs-meter-target" data-meter-target></i></div>
+          <p class="bs-fit" data-fit-message>Your first bead can go anywhere on the cord.</p>
         </div>
+
+        <div class="bs-hud-block bs-wrist" role="radiogroup" aria-label="Wrist size">
+          <span class="bs-label">Wrist</span>
+          <div class="bs-seg" data-wrist-group>
+            <button type="button" role="radio" data-wrist="14">14</button>
+            <button type="button" role="radio" data-wrist="15">15</button>
+            <button type="button" role="radio" data-wrist="16">16</button>
+            <button type="button" role="radio" data-wrist="17">17</button>
+            <button type="button" role="radio" data-wrist="18">18</button>
+          </div>
+          <span class="bs-unit">cm</span>
+        </div>
+
+        <div class="bs-hud-block bs-stats">
+          <div><span class="bs-label">Beads</span><strong data-bead-count>0</strong></div>
+          <div><span class="bs-label">Estimated total</span><strong data-diy-total>TODO: 待补充</strong></div>
+        </div>
+
+        <div class="bs-hud-block bs-order-wrap">
+          <span class="bs-label">Order on the cord</span>
+          <ol class="bs-order" data-order aria-label="Bead order"></ol>
+        </div>
+
+        <div class="bs-tools">
+          <button class="bs-tool" type="button" data-undo disabled aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+          <button class="bs-tool" type="button" data-redo disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          <button class="bs-tool" type="button" data-clear aria-label="Slide every bead off" title="Slide every bead off"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg></button>
+          <button class="bs-tool" type="button" data-save-design aria-label="Save design on this device" title="Save on this device"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+        </div>
+        <button class="bs-tie" type="button" data-tie disabled>
+          <span>Tie the strand</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3"/></svg>
+        </button>
+        <p class="bs-status" data-status role="status" aria-live="polite"></p>
       </aside>
+    </main>
+
+    <section class="bs-tray" aria-label="Bead library">
+      <div class="bs-tray-head">
+        <div class="bs-tray-title">
+          <span class="bs-eyebrow">The bead library</span>
+          <h1>Choose. Drag. <em>Thread.</em></h1>
+        </div>
+        <div class="bs-tray-controls">
+          <div class="bs-filters" data-filters aria-label="Filter by colour"></div>
+          <div class="bs-row"><span class="bs-label">Begin with</span><div class="bs-recipes" data-recipes></div></div>
+          <div class="bs-row"><span class="bs-label">Cord</span><div class="bs-cords" data-cords role="radiogroup" aria-label="Cord colour"></div></div>
+        </div>
+      </div>
+      <div class="bs-wells" data-wells role="list"></div>
+      <p class="bs-tray-note">Palette names are visual studies. Material, size and price stay <em>TODO: 待补充</em> until the studio confirms them.</p>
     </section>
-  </main>
-  <div data-layout="footer"></div>
+
+    <section class="bs-finale" data-finale hidden aria-label="Your tied strand">
+      <span class="bs-eyebrow">Tied by hand · made to order</span>
+      <h2 data-finale-name>Your new strand</h2>
+      <p class="bs-finale-meta" data-finale-meta></p>
+      <dl class="bs-finale-list">
+        <div><dt>Length</dt><dd data-finale-length>TODO: 待补充</dd></div>
+        <div><dt>Wrist</dt><dd data-finale-wrist>16 cm</dd></div>
+        <div><dt>Estimated total</dt><dd data-finale-total>TODO: 待补充</dd></div>
+      </dl>
+      <p class="bs-finale-hint">Drag the bracelet to turn it.</p>
+      <div class="bs-finale-actions">
+        <button class="bs-tie" type="button" data-add-design><span>Add to bag</span><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
+        <button class="bs-ghost-btn" type="button" data-finale-save>Save on this device</button>
+        <button class="bs-ghost-btn" type="button" data-untie>Untie &amp; keep arranging</button>
+      </div>
+      <p class="bs-status" data-finale-status role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="bs-sheet-scrim" data-sheet-close hidden></div>
+    <aside class="bs-sheet" data-sheet aria-hidden="true" aria-label="Studio drawer">
+      <div class="bs-sheet-head">
+        <div class="bs-sheet-tabs" role="tablist">
+          <button type="button" role="tab" data-sheet-tab="saved">Saved designs</button>
+          <button type="button" role="tab" data-sheet-tab="prices">Sizes &amp; prices</button>
+        </div>
+        <button class="bs-round" type="button" data-sheet-close aria-label="Close drawer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="bs-sheet-panel" data-sheet-panel="saved">
+        <p class="bs-sheet-note">Designs are kept only in this browser.</p>
+        <div data-saved-list></div>
+      </div>
+      <div class="bs-sheet-panel" data-sheet-panel="prices" hidden>
+        <p class="bs-sheet-note">Values stay blank until the studio confirms them. Entries are saved in this browser only and feed the estimator — they are not official prices.</p>
+        <label class="bs-fee">Stringing / assembly fee
+          <input type="number" min="0" step="0.01" inputmode="decimal" data-assembly-fee placeholder="TODO: 待补充">
+        </label>
+        <div class="bs-price-config" data-price-config></div>
+      </div>
+    </aside>
+  </div>
+
+  <canvas class="bs-scene" data-scene aria-hidden="true"></canvas>
+  <canvas class="bs-fx" data-fx aria-hidden="true"></canvas>
+
   <div data-layout="overlays"></div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/products.js"></script>
@@ -126,8 +164,8 @@
   <script src="assets/js/store.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="assets/js/cart-ui.js"></script>
-  <script src="assets/js/pages.js"></script>
   <script src="assets/js/main.js"></script>
-  <script src="assets/js/diy.js"></script>
+  <script src="assets/js/motion.js"></script>
+  <script src="assets/js/studio.js"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/styles-v3.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body data-page="home">
 
@@ -146,7 +147,22 @@
           </div>
         </div>
 
-        <div class="product-grid product-grid--three product-grid--custom" data-featured-products></div>
+        <div class="product-grid product-grid--three" data-featured-products>
+          <article class="product product--custom">
+            <div class="custom-card">
+              <div>
+                <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+                <p class="custom-eyebrow">Made to order</p>
+                <h3>The Custom Strand</h3>
+                <p>Choose a palette, a length and a feeling. We will compose a single strand around you.</p>
+              </div>
+              <a class="custom-link" href="contact.html">
+                Begin a custom piece
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -159,13 +175,34 @@
 
     <section class="diy-home" aria-labelledby="diy-home-title">
       <div class="container diy-home-grid">
-        <div class="diy-home-copy"><p class="eyebrow">C line · Your hands, your arrangement</p><h2 id="diy-home-title">The studio table is<br><em>open to you.</em></h2><p>Choose a bead, turn it around the ring, change your mind, and start again. The DIY worktable is where the next small edition can begin.</p><a class="btn" href="diy.html">Make a strand <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-        <div class="diy-home-note"><span class="diy-home-orbit" aria-hidden="true">✳</span><p>Choose · arrange · name</p><small>Save a design in this browser, see the full bead list in your cart, and keep exploring at your own pace.</small></div>
+        <div class="diy-home-copy">
+          <p class="eyebrow">C line · Your hands, your arrangement</p>
+          <h2 id="diy-home-title">The studio table is<br><em>open to you.</em></h2>
+          <p>Drag beads onto a silk cord, feel them slide, rearrange or toss them off, then tie your bracelet in 3D.</p>
+          <div class="diy-home-actions">
+            <a class="btn" href="diy.html" data-home-open-diy>Open the Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <button class="link" type="button" data-home-replay>Replay threading <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+        <div class="diy-home-studio" data-home-diy>
+          <div class="diy-home-stage">
+            <div class="diy-ring" data-home-ring role="list" aria-label="Interactive circular bead cord preview"></div>
+            <div class="diy-ring-empty" data-home-empty hidden><span>◦</span><p>Tap a colour below to thread your first bead.</p></div>
+          </div>
+          <p class="diy-home-caption">Thread bead by bead</p>
+          <small class="diy-home-sub">Click any colour to thread it onto the ring, or carry this arrangement into the full worktable.</small>
+          <div class="diy-home-palette" data-home-palette aria-label="Quick bead colours"></div>
+          <div class="diy-home-toolbar">
+            <button class="diy-home-mini-btn" type="button" data-home-replay>Replay</button>
+            <button class="diy-home-mini-btn" type="button" data-home-clear>Clear ring</button>
+          </div>
+          <p class="diy-home-status" data-home-diy-status aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
     <section class="essentials-home" aria-labelledby="essentials-title">
-      <div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="essentials-title">Small colour, everyday company</h2></div><p class="head-note">Short, easy palette studies for layering or a first piece. Product construction, prices and availability are being finalised.</p></div><div class="essential-grid" data-essentials-grid></div></div>
+      <div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="essentials-title">Small colour, everyday company</h2></div><p class="head-note">Short, easy palette studies for layering or a first piece. Product construction, prices and availability are still TODO: 待补充.</p></div><div class="essential-grid" data-essentials-grid></div></div>
     </section>
 
     <section class="categories" aria-labelledby="cat-title">
@@ -365,11 +402,14 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/products.js"></script>
+  <script src="assets/js/diy-data.js"></script>
   <script src="assets/js/store.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="assets/js/cart-ui.js"></script>
   <script src="assets/js/pages.js"></script>
+  <script src="assets/js/diy-home.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/motion.js"></script>
 </body>
 </html>
 
