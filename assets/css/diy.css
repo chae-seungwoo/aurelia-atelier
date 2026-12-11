@@ -1,0 +1,342 @@
+﻿/* --------------------------------------------------------------------------
+   DIY worktable — a real circular thread, beads arrive one at a time
+   -------------------------------------------------------------------------- */
+
+.diy-preview-wrap {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 253, 248, 0.82), transparent 48%),
+    radial-gradient(circle at 50% 50%, #f1e8da 0%, #e9ddca 72%, #e5d8c4 100%);
+}
+
+.diy-preview-wrap::before,
+.diy-preview-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border: 1px solid rgba(169, 133, 82, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.diy-preview-wrap::before {
+  width: 72%;
+  aspect-ratio: 1;
+}
+
+.diy-preview-wrap::after {
+  width: 48%;
+  aspect-ratio: 1;
+  border-color: rgba(169, 133, 82, 0.1);
+}
+
+.diy-ring {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 292px);
+  aspect-ratio: 1;
+  border: 0;
+  isolation: isolate;
+}
+
+/* old dashed guide is replaced by the SVG rope */
+.diy-ring::before {
+  display: none;
+}
+
+.diy-rope {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgba(37, 38, 31, 0.12));
+}
+
+.diy-rope-shadow {
+  fill: none;
+  stroke: rgba(37, 38, 31, 0.18);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transform: translateY(4px);
+}
+
+.diy-rope-under {
+  fill: none;
+  stroke: #9b7a4f;
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: url(#diyRopeShadow);
+}
+
+.diy-rope-strand {
+  fill: none;
+  stroke-width: 3.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#diyRopeShadow);
+}
+
+.diy-rope-strand--a {
+  stroke: #e3c99c;
+}
+
+.diy-rope-strand--b {
+  stroke: #b58e59;
+}
+
+.diy-rope-strand--b {
+  opacity: 0.92;
+}
+
+.diy-rope-tail {
+  fill: none;
+  stroke: #b99561;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.diy-clasp {
+  fill: #d9bc87;
+  stroke: #8d6a3f;
+  stroke-width: 0.7;
+}
+
+.diy-clasp circle {
+  fill: #8d6a3f;
+  stroke: none;
+}
+
+.diy-bead-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.diy-bead-layer .diy-ring-bead {
+  pointer-events: auto;
+}
+
+.diy-ring-bead {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 2px solid #faf6ee;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.78), transparent 38%),
+    radial-gradient(circle at 68% 76%, rgba(37, 38, 31, 0.2), transparent 45%),
+    var(--bead-color);
+  box-shadow:
+    0 3px 8px rgba(37, 38, 31, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s var(--ease),
+    height 0.28s var(--ease),
+    box-shadow 0.28s var(--ease),
+    opacity 0.25s ease;
+  will-change: left, top, transform;
+}
+
+/* The bead hole makes the rope feel threaded, not pasted on. */
+.diy-ring-bead::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 24%;
+  border: 1px solid rgba(37, 38, 31, 0.25);
+  border-radius: 50%;
+  background: rgba(250, 246, 238, 0.3);
+  box-shadow: inset 0 0 2px rgba(37, 38, 31, 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.diy-ring-bead:active {
+  cursor: grabbing;
+}
+
+.diy-ring-bead.is-selected {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 6px rgba(169, 133, 82, 0.12),
+    0 4px 12px rgba(37, 38, 31, 0.3);
+}
+
+.diy-ring-bead.is-arriving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.diy-ring-bead.is-settled {
+  animation: diyBeadSettle 0.48s cubic-bezier(0.2, 1.4, 0.36, 1) both;
+}
+
+.diy-ring.is-receiving .diy-rope {
+  animation: diyRopeTug 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The bead that travels from the library to the string. */
+.diy-flying-bead {
+  position: fixed;
+  z-index: 260;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #faf6ee;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.82), transparent 38%),
+    radial-gradient(circle at 68% 76%, rgba(37, 38, 31, 0.2), transparent 45%),
+    var(--bead-color);
+  box-shadow:
+    0 10px 24px rgba(37, 38, 31, 0.26),
+    0 0 0 5px rgba(255, 252, 244, 0.25);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.diy-flying-bead::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 24%;
+  border: 1px solid rgba(37, 38, 31, 0.25);
+  border-radius: 50%;
+  background: rgba(250, 246, 238, 0.3);
+  transform: translate(-50%, -50%);
+}
+
+.diy-ring-empty {
+  z-index: 2;
+  transition: opacity 0.3s ease;
+}
+
+.diy-preview-count {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes diyRopeTug {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  30% {
+    transform: rotate(-1.1deg) scale(1.012);
+  }
+  62% {
+    transform: rotate(0.6deg) scale(0.998);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes diyBeadSettle {
+  0% {
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Make the bead cards feel like a tray, not a list of buttons. */
+.diy-bead-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.diy-bead-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -70%;
+  width: 45%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: rotate(18deg);
+  transition: left 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.diy-bead-card:hover::after {
+  left: 130%;
+}
+
+.diy-bead-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.diy-bead-swatch {
+  position: relative;
+}
+
+.diy-bead-swatch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 24%;
+  border: 1px solid rgba(37, 38, 31, 0.22);
+  border-radius: 50%;
+  background: rgba(250, 246, 238, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+.diy-workbench.is-placing .diy-bead-card,
+.diy-workbench.is-placing .diy-recipes button {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+  .diy-ring {
+    width: min(100%, 292px);
+  }
+
+  .diy-flying-bead {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diy-ring.is-receiving .diy-rope,
+  .diy-ring-bead.is-settled {
+    animation: none !important;
+  }
+
+  .diy-ring-bead {
+    transition: none !important;
+  }
+
+  .diy-flying-bead {
+    display: none !important;
+  }
+}
+
+
+
+/* ==== Mobile tidy-up (2026-12-05): hide the studio pricing tool from visitors ==== */
+@media (max-width: 760px) {
+  .diy-pricing-setup { display: none; }
+}
+.diy-pricing-setup { display: none; }
