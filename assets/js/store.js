@@ -36,7 +36,7 @@
   const asLine = (row) => {
     if (row.type === "diy") {
       const design = row.design;
-      const product = { id: row.id, name: design.name || "Untitled strand", image: design.image || "assets/img/hero-collection.jpg", alt: "User-designed bead strand", category: "DIY · made to order", isDIY: true };
+      const product = { id: row.id, name: design.name || "Untitled strand", image: design.image || "assets/img/mirror-trio.jpg", alt: "User-designed bead strand", category: "DIY · made to order", isDIY: true };
       const unitTotal = design.priceTotal == null ? null : Number(design.priceTotal);
       return { ...row, product, diyDesign: design, lineTotal: unitTotal == null ? null : unitTotal * row.qty };
     }

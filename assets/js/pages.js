@@ -1,4 +1,4 @@
-/* Aurelia Atelier — data-driven cards, themes and individual story pages. */
+/* Aurelia Atelier — data-driven cards, Norse myth story pages & themes. */
 (function () {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -7,21 +7,35 @@
   const config = window.AURELIA_CONFIG || {};
   const products = () => (window.AURELIA_PRODUCTS || []).filter((item) => item.published).sort((a, b) => a.sortOrder - b.sortOrder);
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  const money = (value) => store ? store.formatMoney(value) : "TBC";
+  const money = (value) => (store ? store.formatMoney(value) : "TBC");
   const href = (product) => `product.html?id=${encodeURIComponent(product.id)}`;
-  const priceLabel = (product) => product.price == null ? "Price TBC" : money(product.price);
+  const priceLabel = (product) => (product.price == null ? "Price TBC" : money(product.price));
+
   const card = (product) => `
-    <article class="product signature-card">
-      <a class="product-media" href="${href(product)}" aria-label="Read the story of ${escape(product.name)}">
-        <img src="${product.image}" alt="${escape(product.alt || product.name)}" width="480" height="480" loading="lazy" data-product-id="${escape(product.id)}">
-        <span class="badge">${escape(product.badge)}</span><span class="quick">Read its story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    <article class="product signature-card${product.isSketch ? " signature-card--sketch" : ""}">
+      <a class="product-media" href="${href(product)}" aria-label="Read the myth of ${escape(product.name)}">
+        <img src="${product.image}" alt="${escape(product.alt || product.name)}" width="909" height="682" loading="lazy" data-product-id="${escape(product.id)}">
+        <span class="badge">${escape(product.badge)}</span>
+        <span class="quick">Read its legend <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
       </a>
-      <div class="product-info"><div><h3><a href="${href(product)}">${escape(product.name)}</a></h3><p class="product-material">${escape(product.promise)}</p></div><p class="price">${priceLabel(product)}</p></div>
-      <div class="product-meta"><span>${escape(product.forMoment.split(",")[0])}</span><span>Signature story</span></div>
+      <div class="product-info">
+        <div>
+          <p class="product-rune-line"><span class="rune-glyph" aria-hidden="true">${escape(product.rune || "✧")}</span>${escape(product.norseEpithet || "Norse edit")}</p>
+          <h3><a href="${href(product)}">${escape(product.name)}</a></h3>
+          <p class="product-material">${escape(product.promise)}</p>
+        </div>
+        <p class="price">${priceLabel(product)}</p>
+      </div>
+      <div class="product-meta">
+        <span>${product.category === "bracelets" ? "Bracelet" : "Necklace"}</span>
+        <span>${product.isSketch ? "Archival 2D study" : "Read myth →"}</span>
+      </div>
     </article>`;
+
   const essentialCard = (item) => `
-    <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="440" height="440" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price, material &amp; availability: TODO: 待补充</p><a class="link" href="diy.html">Try this palette in DIY <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
-  const themeCard = (theme) => `<a class="theme-card" href="shop.html?theme=${encodeURIComponent(theme.id)}"><span class="theme-index">A small ritual</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Explore the palette →</span></a>`;
+    <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="682" height="682" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price, material &amp; availability: TODO: 待补充</p><a class="link" href="diy.html">Try this palette in Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
+
+  const themeCard = (theme) => `<a class="theme-card" href="shop.html?theme=${encodeURIComponent(theme.id)}"><span class="theme-index">Norse mood</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Explore the stories →</span></a>`;
 
   function renderHome() {
     const featured = $("[data-featured-products]");
@@ -43,19 +57,20 @@
     const category = params.get("category");
     const query = (params.get("q") || "").trim().toLowerCase();
     let list = products();
-    let heading = "Pieces for the moments in between";
-    let copy = "Four Signature stories across necklaces and our first bracelet, everyday palette studies, and room to make your own.";
+    let heading = "Stories woven from the North";
+    let copy = "Four pieces named after Norse legend — click any piece to read its exclusive myth, bead symbolism, and craft recipe.";
+
     if (view === "coming") {
       list = [];
       heading = "In the Atelier";
-      copy = "A few ideas on the studio table. Their details will come when they are ready.";
+      copy = "Quiet ideas taking shape on the studio table. Their confirmed details will arrive when ready.";
     } else if (view === "essentials") {
       list = [];
       heading = "Essentials · daily palette studies";
-      copy = "Short, simple colour companions for everyday wear and layering. These are design studies; price, material and availability are TODO: 待补充.";
+      copy = "Short, simple colour companions drawn from our signature myths. Price, material and availability are TODO: 待补充.";
     } else if (view === "new") {
       heading = "New in the studio";
-      copy = "The first edit, gathered around feeling and small rituals.";
+      copy = "The latest mirror-tray additions, gathered around light and myth.";
     } else if (themeId) {
       const theme = (window.AURELIA_THEMES || []).find((item) => item.id === themeId);
       if (theme) {
@@ -64,26 +79,28 @@
         copy = theme.note;
         const recipe = (window.AURELIA_RECIPES || []).find((item) => item.id === theme.recipeId);
         const mount = $("[data-theme-recipe]");
-        if (mount && recipe) mount.innerHTML = `<p class="eyebrow">Make it your own</p><h2>${escape(recipe.name)}</h2><p>${escape(recipe.note)}</p><a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(recipe.id)}">Open this DIY recipe <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
+        if (mount && recipe) mount.innerHTML = `<p class="eyebrow">Weave this myth yourself</p><h2>${escape(recipe.name)}</h2><p>${escape(recipe.note)}</p><a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(recipe.id)}">Open in Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
       }
     } else if (category) {
       list = products().filter((p) => p.category === category);
       if (category === "necklaces") {
         heading = "Signature necklaces";
-        copy = "Stories told in colour, shape and the small details we choose to keep.";
+        copy = "Orchard green, dawn opal, and briar rose — each anchored in its own Norse tale.";
       } else if (category === "bracelets") {
         heading = "Bracelets";
-        copy = "A new shelf on the studio mirror tray — warm amber light beside our first strands.";
+        copy = "Sól's Ember opens our bracelet shelf — late honey light coiled close to the wrist.";
       } else {
         heading = "A future studio direction";
-        copy = "This category is in the Atelier. No pieces or launch dates have been confirmed.";
+        copy = "This category is still taking shape in the Atelier. No pieces or launch dates have been confirmed.";
       }
     }
+
     if (query) {
-      list = list.filter((p) => `${p.name} ${p.originalName} ${p.promise} ${p.story} ${p.materials}`.toLowerCase().includes(query));
+      list = list.filter((p) => `${p.name} ${p.norseFigure || ""} ${p.norseEpithet || ""} ${p.originalName} ${p.promise} ${p.story} ${p.materials}`.toLowerCase().includes(query));
       heading = `A search for “${params.get("q")}”`;
       copy = list.length ? "Stories from the studio that match your words." : "No Signature stories match this search yet.";
     }
+
     const headingEl = $("[data-shop-heading]"), copyEl = $("[data-shop-copy]"), countEl = $("[data-shop-count]");
     if (headingEl) headingEl.textContent = heading;
     if (copyEl) copyEl.textContent = copy;
@@ -114,30 +131,108 @@
   function renderProduct() {
     const mount = $("[data-product-page]");
     if (!mount) return;
+    const all = products();
     const id = new URLSearchParams(location.search).get("id");
-    const product = products().find((item) => item.id === id) || (id ? null : products()[0]);
+    const idx = all.findIndex((item) => item.id === id);
+    const product = idx >= 0 ? all[idx] : (id ? null : all[0]);
     if (!product) {
-      mount.innerHTML = `<div class="container page-hero"><p class="eyebrow">Signature stories</p><h1>This piece could not be found.</h1><a class="btn" href="shop.html">Back to the shop</a></div>`;
+      mount.innerHTML = `<div class="container page-hero"><p class="eyebrow">Signature stories</p><h1>This legend could not be found.</h1><a class="btn" href="shop.html">Back to the shop</a></div>`;
       return;
     }
+    const activeIdx = all.indexOf(product);
+    const prevProduct = all[(activeIdx - 1 + all.length) % all.length];
+    const nextProduct = all[(activeIdx + 1) % all.length];
+
     document.title = `${product.name} — Aurelia Atelier`;
     const meta = $('meta[name="description"]');
     if (meta) meta.content = product.promise;
     const gallery = product.gallery || [product.image];
-    const related = products().filter((item) => item.id !== product.id);
+    const related = all.filter((item) => item.id !== product.id);
+    const symbolismHtml = (product.symbolism || []).map((s) => `
+      <div class="pdp-symbol-item">
+        <strong>${escape(s.label)}</strong>
+        <p>${escape(s.note)}</p>
+      </div>`).join("");
+
     mount.innerHTML = `
       <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="shop.html">Shop</a><span class="sep">/</span><span>${escape(product.name)}</span></nav>
-        <div class="pdp-grid"><div class="pdp-gallery"><div class="pdp-main"><img src="${gallery[0]}" alt="${escape(product.alt)}" width="800" height="800" data-pdp-main data-product-id="${escape(product.id)}"><span class="badge pdp-badge">${escape(product.badge)}</span></div><div class="pdp-thumbs">${gallery.map((src, i) => `<button class="pdp-thumb${i === 0 ? " is-active" : ""}" type="button" data-pdp-thumb data-full="${src}" aria-label="View image ${i + 1}"><img src="${src}" alt="" width="300" height="300"></button>`).join("")}</div><p class="pdp-note">Studio photograph · colour may vary slightly</p></div>
-          <div class="pdp-info"><p class="eyebrow">A story from the Signature line</p><h1>${escape(product.name)}</h1><p class="pdp-promise">${escape(product.promise)}</p><p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Price: TODO: 待补充"}</span></p>
-            <div class="pdp-story-copy"><h2>A small story</h2><p>${escape(product.story)}</p><h3>For this moment</h3><p>${escape(product.forMoment)}</p><h3>Material &amp; meaning</h3><p>${escape(product.materialMeaning)}</p></div>
-            <div class="pdp-facts"><h2>Practical details</h2><dl><div><dt>Materials</dt><dd>${escape(product.materials)}</dd></div><div><dt>Length / dimensions</dt><dd>${escape(product.dimensions)}</dd></div><div><dt>Availability</dt><dd>${escape(product.stockLabel)}</dd></div><div><dt>Preparation &amp; dispatch</dt><dd>TODO: 待补充</dd></div><div><dt>Shipping</dt><dd>TODO: 待补充</dd></div></dl></div>
-            <div class="pdp-buy"><button class="btn" type="button" data-add-to-cart data-id="${product.id}">Add to your edit <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button></div>
-            <p class="template-hint">This first edit is available to preview in your local cart. Price, material details and stock are TODO: 待补充; checkout remains a review only.</p>
-            <p class="pdp-diy-link">Would you like to choose each bead yourself? <a href="diy.html">Build a strand in the Atelier →</a></p>
-          </div></div>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a><span class="sep">/</span>
+          <a href="shop.html">Shop</a><span class="sep">/</span>
+          <a href="shop.html?category=${encodeURIComponent(product.category)}">${product.category === "bracelets" ? "Bracelets" : "Necklaces"}</a><span class="sep">/</span>
+          <span>${escape(product.name)}</span>
+        </nav>
+
+        <div class="pdp-grid">
+          <div class="pdp-gallery">
+            <div class="pdp-main${product.isSketch ? " pdp-main--sketch" : ""}">
+              <img src="${gallery[0]}" alt="${escape(product.alt)}" width="1024" height="682" data-pdp-main data-product-id="${escape(product.id)}">
+              <span class="badge pdp-badge">${escape(product.badge)}</span>
+            </div>
+            ${gallery.length > 1 ? `<div class="pdp-thumbs">${gallery.map((src, i) => `<button class="pdp-thumb${i === 0 ? " is-active" : ""}" type="button" data-pdp-thumb data-full="${src}" aria-label="View image ${i + 1}"><img src="${src}" alt="" width="300" height="300"></button>`).join("")}</div>` : ""}
+            <p class="pdp-note">${product.isSketch ? "Hand-drawn 2D archival study · new mirror-tray photograph pending" : "Mirror-tray studio photograph · colour may vary slightly in natural light"}</p>
+          </div>
+
+          <div class="pdp-info">
+            <div class="pdp-myth-head">
+              <div>
+                <p class="eyebrow"><span class="rune-glyph" aria-hidden="true">${escape(product.rune || "✧")}</span> ${escape(product.norseFigure || "Norse Collection")}</p>
+                <h1>${escape(product.name)}</h1>
+                <p class="pdp-promise">${escape(product.promise)}</p>
+              </div>
+              ${product.ornament ? `<img class="pdp-ornament" src="${product.ornament}" alt="" aria-hidden="true" width="140" height="140">` : ""}
+            </div>
+
+            <p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Price: TODO: 待补充"}</span></p>
+
+            <section class="pdp-myth-card" aria-label="Exclusive myth story">
+              <span class="pdp-myth-kicker">Chapter ${String(activeIdx + 1).padStart(2, "0")} · ${escape(product.mythTitle || "Origin Story")}</span>
+              <p>${escape(product.story)}</p>
+              ${symbolismHtml ? `<div class="pdp-symbols">${symbolismHtml}</div>` : ""}
+            </section>
+
+            <div class="pdp-story-copy">
+              <h3>For this moment</h3>
+              <p>${escape(product.forMoment)}</p>
+              <h3>Material &amp; craft note</h3>
+              <p>${escape(product.materialMeaning)}</p>
+            </div>
+
+            <div class="pdp-facts">
+              <h2>Practical details</h2>
+              <dl>
+                <div><dt>Category</dt><dd>${product.category === "bracelets" ? "Bracelet" : "Necklace"}</dd></div>
+                <div><dt>Materials</dt><dd>${escape(product.materials)}</dd></div>
+                <div><dt>Length / dimensions</dt><dd>${escape(product.dimensions)}</dd></div>
+                <div><dt>Availability</dt><dd>${escape(product.stockLabel)}</dd></div>
+                <div><dt>Preparation &amp; dispatch</dt><dd>TODO: 待补充</dd></div>
+              </dl>
+            </div>
+
+            <div class="pdp-buy pdp-buy--dual">
+              <button class="btn" type="button" data-add-to-cart data-id="${product.id}">Add to your edit <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
+              ${product.recipeId ? `<a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(product.recipeId)}">String this palette <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>` : ""}
+            </div>
+            <p class="template-hint">Available to preview in your local cart. Price, material details and stock remain TODO: 待补充; checkout is a review only.</p>
+          </div>
+        </div>
+
+        <nav class="pdp-chapter-nav" aria-label="Browse product myths">
+          <a href="${href(prevProduct)}"><span>← Previous story</span><strong>${escape(prevProduct.name)}</strong></a>
+          <a href="shop.html" class="pdp-chapter-all">All stories</a>
+          <a href="${href(nextProduct)}" class="pdp-chapter-next"><span>Next story →</span><strong>${escape(nextProduct.name)}</strong></a>
+        </nav>
       </div>
-      <section class="related"><div class="container"><div class="section-head"><div><p class="eyebrow">More to sit with</p><h2>Another story, another palette</h2></div><a class="link head-link" href="shop.html">Explore the themes →</a></div><div class="product-grid product-grid--three">${related.map(card).join("")}</div></div></section>`;
+      <section class="related">
+        <div class="container">
+          <div class="section-head">
+            <div><p class="eyebrow">More Norse legends</p><h2>Another story, another palette</h2></div>
+            <a class="link head-link" href="shop.html">Explore all stories →</a>
+          </div>
+          <div class="product-grid product-grid--three">${related.map(card).join("")}</div>
+        </div>
+      </section>`;
+
     $$("[data-pdp-thumb]", mount).forEach((thumb) => thumb.addEventListener("click", () => {
       const main = $("[data-pdp-main]", mount);
       if (main.getAttribute("src") === thumb.dataset.full) return;

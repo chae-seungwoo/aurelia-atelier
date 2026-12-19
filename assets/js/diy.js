@@ -447,7 +447,7 @@
       madeToOrder: true,
       productionTime: "TODO: 待补充",
       shippingTime: "TODO: 待补充",
-      image: "assets/img/hero-collection.jpg",
+      image: "assets/img/mirror-trio.jpg",
       savedAt: new Date().toISOString()
     };
   }

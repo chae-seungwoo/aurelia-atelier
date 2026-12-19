@@ -1,27 +1,23 @@
-/* Aurelia Atelier — one source for confirmed catalogue facts and editorial copy.
-   Unknown business details stay null / explicitly marked TODO. */
+/* Aurelia Atelier — Norse-inspired Signature catalogue & editorial copy.
+   Prices, confirmed materials, dimensions and stock remain null / TODO: 待补充. */
 window.AURELIA_CATEGORIES = [
-  { id: "necklaces", name: "Necklaces", description: "The Signature first edit." },
+  { id: "necklaces", name: "Necklaces", description: "Story-led beaded strands from the first edit." },
   { id: "bracelets", name: "Bracelets", description: "Multi-strand colour studies on the mirror tray." }
 ];
 
 window.AURELIA_PRODUCTS = [
   {
-    id: "rose-01", originalName: "Rosé Garden", name: "A Letter to the Morning",
-    line: "signature", category: "necklaces", price: null,
-    image: "assets/img/sq-rose.jpg", gallery: ["assets/img/detail-rose.jpg", "assets/img/sq-rose.jpg"],
-    alt: "Rose-toned beaded necklace with warm metal spacers on linen",
-    promise: "A small reminder that a softer beginning still counts.",
-    story: "The morning does not always arrive all at once. Sometimes it is only a pale light at the edge of the curtains, and the decision to begin with one kind thing. This strand gathers rose-toned beads and warm accents into a gentle rhythm, each colour allowed to keep its own quiet. It was imagined for the days when you want to meet yourself without a list of things to fix. Wear it close to a familiar shirt, or let it accompany a slower start. It asks for nothing more than a little room to begin again.",
-    forMoment: "For a new chapter, a thoughtful gift, or a morning you would like to meet gently.",
-    materialMeaning: "The rose and warm-metal palette is a visual note of tenderness and welcome; it is a design meaning, not a material or wellness claim.",
-    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
-    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
-    badge: "Signature · 01", sortOrder: 1, themes: ["self-kindness", "slow-down"]
-  },
-  {
-    id: "jade-02", originalName: "Jade Court", name: "A Quiet Green Hour",
-    line: "signature", category: "necklaces", price: null,
+    id: "jade-02",
+    originalName: "Jade Court",
+    name: "Iðunn's Orchard",
+    norseEpithet: "The Keeper of Renewal",
+    norseFigure: "Iðunn · Goddess of Spring & the Golden Apples",
+    rune: "ᛇ",
+    recipeId: "idunns-orchard",
+    ornament: "assets/img/illust-idunn.jpg",
+    line: "signature",
+    category: "necklaces",
+    price: null,
     image: "assets/img/card-jade-mirror.jpg",
     gallery: [
       "assets/img/jade-mirror-detail.jpg",
@@ -32,37 +28,78 @@ window.AURELIA_PRODUCTS = [
       "assets/img/mirror-trio.jpg"
     ],
     alt: "Green patterned beaded strand with rose tube beads and gold-tone clasp on a vintage mirror tray",
-    promise: "A little green space to return to, wherever the day finds you.",
-    story: "There is a particular quiet in looking through leaves: the world is still moving, but the eye finds one small place to rest. A Quiet Green Hour takes its cue from patterned green beads and warm accents, arranged with enough variation to feel collected rather than exact. The story is not about escaping a busy day; it is about carrying a small reminder to pause inside it. Wear it for a walk, a desk-side afternoon, or a visit with someone who makes you feel at home. Its green is a colour to notice, not a promise to change how you feel.",
-    forMoment: "For a walk between plans, a considered present, or an ordinary afternoon that deserves a pause.",
-    materialMeaning: "Green pattern and warm accents suggest a pocket of visual calm; the exact bead and finding materials remain to be confirmed.",
-    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
-    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
-    badge: "Signature · 02", sortOrder: 2, themes: ["slow-down", "good-wishes"]
+    promise: "A quiet pocket of evergreen carried through changing seasons.",
+    mythTitle: "The Branch Behind the Gate",
+    story: "In the Eddas, Iðunn tends the quiet orchard whose fruit keeps the sky itself young. She is never painted raising a sword; her strength lives in returning each morning to water a branch, gather what has ripened, and offer renewal when the gods grow weary of winter. Iðunn's Orchard borrows the colours of that walled garden — translucent sea-green glass holding tiny sealed blossoms, antique gilt filigree caps like hanging orchard lanterns, and a single knotted charm swinging softly below the collarbone.",
+    symbolism: [
+      { label: "Sea-green rose glass", note: "A single flower preserved inside calm green light — spring remembered in mid-winter." },
+      { label: "Patterned floral rounds", note: "Echoes of wild meadow petals gathered beneath the boughs of Asgard." },
+      { label: "Gold-tone caps & toggle", note: "Warm lantern metal framing each bead, inspired by the golden orchard fruit." }
+    ],
+    forMoment: "For starting over slowly, marking a new season, or gifting a quiet wish of lasting grace.",
+    materialMeaning: "Botanical green and gilt accents express a poetic story of renewal; exact bead and metal materials remain TODO: 待补充.",
+    materials: "TODO: 待补充",
+    dimensions: "TODO: 待补充",
+    stock: null,
+    stockLabel: "Availability: TODO: 待补充",
+    published: true,
+    isNew: false,
+    badge: "Signature · Iðunn",
+    sortOrder: 1,
+    themes: ["slow-down", "good-wishes"]
   },
   {
-    id: "apricot-03", originalName: "Apricot Bloom", name: "The First Warm Day",
-    line: "signature", category: "necklaces", price: null,
+    id: "apricot-03",
+    originalName: "Apricot Bloom",
+    name: "Freyja's Tears",
+    norseEpithet: "Dawn-Tinted Wonder",
+    norseFigure: "Freyja · Goddess of Love, Gold & Beauty",
+    rune: "ᚠ",
+    recipeId: "freyjas-tears",
+    ornament: "assets/img/illust-freyja.jpg",
+    line: "signature",
+    category: "necklaces",
+    price: null,
     image: "assets/img/card-apricot-mirror.jpg",
     gallery: [
       "assets/img/apricot-mirror-wide.jpg",
       "assets/img/apricot-mirror-angle.jpg",
       "assets/img/apricot-mirror-detail.jpg",
-      "assets/img/mirror-trio.jpg",
-      "assets/img/product-apricot.jpg"
+      "assets/img/mirror-trio.jpg"
     ],
     alt: "Pastel apricot and rose speckled beaded strand with gold-tone floral caps on a vintage mirror tray",
-    promise: "For noticing the good that is already here, in small pieces.",
-    story: "A first warm day can be ordinary: the walk home takes the longer route, a window stays open, a cup of tea cools beside a book. The First Warm Day brings apricot and cream tones together in a light, sunlit arrangement, with room for each shade to show. It was imagined as a keepsake for people who collect small comforts rather than grand occasions. Give it to someone beginning a new season, or wear it when you want colour near your collar without needing to make a statement. The beads hold a palette and a memory, not a promise of a particular outcome.",
-    forMoment: "For a personal milestone, an easy weekend, or a gift that says I thought of you.",
-    materialMeaning: "Apricot and cream are used here as a warm, hopeful colour story; bead composition and metal type are still unconfirmed.",
-    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
-    stockLabel: "Availability: TODO: 待补充", published: true, isNew: false,
-    badge: "Signature · 03", sortOrder: 3, themes: ["self-kindness", "good-wishes"]
+    promise: "Tender colour spun from light, longing and morning dew.",
+    mythTitle: "When Grief Turned to Colour",
+    story: "When her husband Óðr wandered far beyond the northern seas, Freyja walked the world searching under every sky. Myth says that where her tears fell upon soft earth, they hardened into warm gold; where they slipped into the sea, they shone like rose-tinted amber. Freyja's Tears reimagines that gentle alchemy as pastel opal-toned rounds speckled with peach, blush and mint — cradled in lacy crown filigree caps that catch the light the way morning mist holds the sun.",
+    symbolism: [
+      { label: "Pastel opal speckle", note: "Shifting blush, apricot and mint hues like dawn reflected on quiet water." },
+      { label: "Embossed floral tubes", note: "Textured keepsakes celebrating adornment crafted by the goddess of beauty." },
+      { label: "Filigree crown caps", note: "Open-work golden cradles nodding to the gold spun from Freyja's devotion." }
+    ],
+    forMoment: "For keeping someone close across distance, celebrating tenderness, or brightening an everyday collar.",
+    materialMeaning: "Pastel peach, rose and gold tell a Norse myth of beauty born from feeling; confirmed material details remain TODO: 待补充.",
+    materials: "TODO: 待补充",
+    dimensions: "TODO: 待补充",
+    stock: null,
+    stockLabel: "Availability: TODO: 待补充",
+    published: true,
+    isNew: false,
+    badge: "Signature · Freyja",
+    sortOrder: 2,
+    themes: ["self-kindness", "good-wishes", "wind-down"]
   },
   {
-    id: "amber-04", originalName: "Amber Study", name: "Late Light in Honey",
-    line: "signature", category: "bracelets", price: null,
+    id: "amber-04",
+    originalName: "Amber Study",
+    name: "Sól's Ember",
+    norseEpithet: "Late Light at the Wrist",
+    norseFigure: "Sól · Charioteer of the Northern Sun",
+    rune: "ᛊ",
+    recipeId: "sols-ember",
+    ornament: "assets/img/illust-sol.jpg",
+    line: "signature",
+    category: "bracelets",
+    price: null,
     image: "assets/img/amber-mirror-detail.jpg",
     gallery: [
       "assets/img/amber-mirror-detail.jpg",
@@ -71,32 +108,81 @@ window.AURELIA_PRODUCTS = [
     ],
     alt: "Warm honey and amber-toned translucent beaded bracelet with banded dark focal bead on a vintage mirror tray",
     promise: "A pocket of late-afternoon amber, coiled close to the wrist.",
-    story: "There is a short hour before dusk when the light turns honeyed and everything on the table casts a longer shadow. Late Light in Honey gathers translucent golden beads around a deep banded focal bead so each turn of the wrist catches a slightly different warmth. Set on our mirror tray alongside the first necklace stories, it opens the bracelet shelf with the same unhurried attention to colour and clasp detail.",
-    forMoment: "For quiet evenings, layered autumn sleeves, or gifting a warm note without an occasion.",
-    materialMeaning: "Honey, amber and dark banded tones evoke late-afternoon warmth; confirmed bead and metal materials remain TODO: 待补充.",
-    materials: "TODO: 待补充", dimensions: "TODO: 待补充", stock: null,
-    stockLabel: "Availability: TODO: 待补充", published: true, isNew: true,
-    badge: "New · Bracelet", sortOrder: 4, themes: ["wind-down", "good-wishes"]
+    mythTitle: "The Last Spark Before Night",
+    story: "Every day in Norse legend, Sól guides her glowing chariot across the long northern sky while dusk gathers softly at her heels. Before she vanishes beyond the sea's edge, she spills a brief ribbon of honey-dark light across the clouds — neither harsh noon nor midnight dark. Sól's Ember holds that exact hour: luminous honey-toned beads swirling around a single dark banded focal bead that stands like the eclipsed rim of the sun wheel at rest.",
+    symbolism: [
+      { label: "Honey-amber glow", note: "Translucent golden beads capturing the unhurried warmth of low evening light." },
+      { label: "Dark banded focal bead", note: "A deep shadowed eye echoing the northern horizon where day meets night." },
+      { label: "Multi-strand coil", note: "Layered close to the pulse like a turning sun-wheel ring." }
+    ],
+    forMoment: "For quiet evenings, autumn knitwear, or carrying a spark of warmth through shorter days.",
+    materialMeaning: "Amber gold and dark banded tones celebrate Sól's dusk journey; verified stone and metal specs remain TODO: 待补充.",
+    materials: "TODO: 待补充",
+    dimensions: "TODO: 待补充",
+    stock: null,
+    stockLabel: "Availability: TODO: 待补充",
+    published: true,
+    isNew: true,
+    badge: "New Bracelet · Sól",
+    sortOrder: 3,
+    themes: ["wind-down", "good-wishes"]
+  },
+  {
+    id: "rose-01",
+    originalName: "Rosé Garden",
+    name: "Nanna's Rose",
+    norseEpithet: "Archival Plate · New Photo Soon",
+    norseFigure: "Nanna · Lady of Devotion & Twilight Briar",
+    rune: "ᚾ",
+    recipeId: "nannas-rose",
+    ornament: "assets/img/illust-nanna.jpg",
+    line: "signature",
+    category: "necklaces",
+    price: null,
+    image: "assets/img/illust-nanna.jpg",
+    gallery: [
+      "assets/img/illust-nanna.jpg"
+    ],
+    isSketch: true,
+    alt: "Hand-drawn 2D botanical archival sketch of a rose-toned beaded necklace with wild Nordic briar roses",
+    promise: "A quiet vow of rose light, currently presented as an archival studio sketch.",
+    mythTitle: "The Wild Rose of Breiðablik",
+    story: "Quietly remembered beside bright Baldr in the hall of Breiðablik, Nanna embodies gentleness that does not bend under sorrow. Where loud sagas spoke of iron and thunder, poets whispered of the pale briar rose blooming stubbornly along stone walls after frost. Until our new mirror-tray photograph replaces the earlier draft image, Nanna's Rose is presented here as a hand-drawn archival plate — a study in dusty rose, berry light, and warm gilt spacers.",
+    symbolism: [
+      { label: "Dusty briar rose", note: "Soft colour blooming quietly along the weathered edges of the north." },
+      { label: "Delicate gilt spacers", note: "Small measured pauses of light threading devotion bead by bead." },
+      { label: "Archival botanical plate", note: "Hand-drawn 2D study standing in while the new mirror-tray photography is prepared." }
+    ],
+    forMoment: "For a tender promise, a personal keepsake, or a softer way to begin the day.",
+    materialMeaning: "Rose and warm brass embody a story of quiet devotion; confirmed materials, size and new photo remain TODO: 待补充.",
+    materials: "TODO: 待补充",
+    dimensions: "TODO: 待补充",
+    stock: null,
+    stockLabel: "New mirror photo pending · TODO: 待补充",
+    published: true,
+    isNew: false,
+    badge: "Archival Sketch · Nanna",
+    sortOrder: 4,
+    themes: ["self-kindness", "slow-down"]
   }
 ];
 
-/* B line: palette studies only, not confirmed inventory or purchasable SKUs.
-   Names and one-line companions can be kept while construction details are gathered. */
+/* B line: palette studies only, not confirmed inventory or purchasable SKUs. */
 window.AURELIA_ESSENTIALS = [
-  { id: "morning-mist", name: "Morning Mist", image: "assets/img/sq-jade-mirror.jpg", alt: "Green floral beaded study on mirror tray", palette: "Soft green", line: "A quiet colour to keep close on an ordinary morning." },
-  { id: "rose-rain", name: "Rose Rain", image: "assets/img/sq-apricot-mirror.jpg", alt: "Pastel rose and apricot beaded study on mirror tray", palette: "Rose", line: "A light touch of colour, made for easy everyday layering." },
-  { id: "apricot-light", name: "Amber Light", image: "assets/img/sq-amber-mirror.jpg", alt: "Honey amber beaded study on mirror tray", palette: "Honey & amber", line: "An uncomplicated little warmth for the pieces you already love." }
+  { id: "morning-mist", name: "Iðunn Mist", image: "assets/img/sq-jade-mirror.jpg", alt: "Green floral beaded study on mirror tray", palette: "Orchard green", line: "A quiet botanical green drawn from the keeper's garden." },
+  { id: "rose-rain", name: "Freyja Veil", image: "assets/img/sq-apricot-mirror.jpg", alt: "Pastel rose and apricot beaded study on mirror tray", palette: "Opal blush", line: "Soft peach and mint light, made for easy everyday layering." },
+  { id: "amber-light", name: "Sól Dusk", image: "assets/img/sq-amber-mirror.jpg", alt: "Honey amber beaded study on mirror tray", palette: "Honey & amber", line: "An uncomplicated spark of warmth for the pieces you already love." }
 ];
 
 window.AURELIA_THEMES = [
-  { id: "slow-down", name: "Settle into the day", note: "A green hour, a softer pace, a little space between plans.", productIds: ["jade-02", "rose-01"], recipeId: "green-hour" },
-  { id: "wind-down", name: "Ease into evening", note: "A small colour ritual for closing the day at your own pace.", productIds: ["amber-04", "rose-01", "apricot-03"], recipeId: "morning-letter" },
-  { id: "good-wishes", name: "Send a small wish", note: "Colour chosen with someone in mind, for an occasion or no occasion at all.", productIds: ["apricot-03", "amber-04", "jade-02"], recipeId: "warm-wish" },
-  { id: "self-kindness", name: "Make room for yourself", note: "A gentle beginning, a familiar ritual, something that feels like yours.", productIds: ["rose-01", "apricot-03"], recipeId: "morning-letter" }
+  { id: "slow-down", name: "The Orchard", note: "Green glass, quiet renewal, a softer pace between plans.", productIds: ["jade-02", "rose-01"], recipeId: "idunns-orchard" },
+  { id: "wind-down", name: "The Dusk Hour", note: "Amber glow and closing rituals as day settles into night.", productIds: ["amber-04", "apricot-03"], recipeId: "sols-ember" },
+  { id: "good-wishes", name: "Tokens of Light", note: "Gifts shaped after Norse stories of warmth and blessing.", productIds: ["apricot-03", "amber-04", "jade-02"], recipeId: "freyjas-tears" },
+  { id: "self-kindness", name: "A Gentle Vow", note: "Pastel dew and briar rose for quiet moments of your own.", productIds: ["apricot-03", "rose-01"], recipeId: "nannas-rose" }
 ];
 
 window.AURELIA_COMING_SOON = [
-  { name: "The Window Garden", story: "A small study in green and the shifting light that finds it." },
-  { name: "After the Rain", story: "A future palette gathered around the quiet colours left behind by rain." },
-  { name: "A Note for Later", story: "A keepsake in progress for the words we mean to say in person." }
+  { name: "Bifröst Mist", story: "A study in pale slate blue and soft opalescent shimmer after rain." },
+  { name: "Skaði's Frost", story: "Clear winter light, sea pearl, and cool silvered accents on the drawing board." },
+  { name: "Urðr's Well", story: "A keepsake strand in deep forest pine and warm antique brass, still taking shape." }
 ];

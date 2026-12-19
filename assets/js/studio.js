@@ -110,7 +110,7 @@
     saved = saved.slice(0, 12);
     if (!writeJson(KEYS.designs, saved)) {
       // storage full: drop thumbnails from older designs and retry
-      saved = saved.map((d, i) => (i > 2 ? { ...d, image: "assets/img/hero-collection.jpg" } : d));
+      saved = saved.map((d, i) => (i > 2 ? { ...d, image: "assets/img/mirror-trio.jpg" } : d));
       writeJson(KEYS.designs, saved);
     }
   };
@@ -149,6 +149,7 @@
   let tied = null;
   let wrist = 16;
   let cordId = "champagne";
+  let catFilter = "all";
   let filter = "all";
   let dpr = Math.min(2, window.devicePixelRatio || 1);
   let viewW = window.innerWidth;
@@ -167,7 +168,16 @@
   const makeUid = () => `b${++uidCounter}`;
   const ids = () => strand.filter((b) => !b.phantom).map((b) => b.id);
   const realBeads = () => strand.filter((b) => !b.phantom);
-  const mmFor = (id) => configuredSize(findBead(id)) ?? DEFAULT_MM;
+  const mmFor = (id) => {
+    const b = findBead(id);
+    const custom = configuredSize(b);
+    if (custom != null) return custom;
+    if (b?.kind === "spacer") return 4.6;
+    if (b?.kind === "filigree") return 6.2;
+    if (b?.kind === "cube") return 6.4;
+    if (b?.kind === "pearl") return 9;
+    return DEFAULT_MM;
+  };
   const radiusFor = (id) => Math.max(6, (mmFor(id) * rope.pxPerMm) / 2);
 
   /* ----------------------------------------------------------------------
@@ -225,6 +235,7 @@
     if (spriteCache.size > 400) spriteCache.clear();
     const bead = findBead(id);
     const sw = bead ? bead.swatch : "#cccccc";
+    const kind = bead?.kind || "plain";
     const pad = 2;
     const size = d + pad * 2;
     c = document.createElement("canvas");
@@ -235,36 +246,94 @@
     const rand = rng(hash(id));
 
     g.beginPath();
-    g.arc(cx, cy, R, 0, TAU);
-    const base = g.createRadialGradient(cx - R * 0.2, cy - R * 0.2, R * 0.1, cx, cy, R);
-    base.addColorStop(0, mix(sw, "#ffffff", 0.16));
-    base.addColorStop(0.7, sw);
-    base.addColorStop(1, mix(sw, "#000000", 0.18));
+    if (kind === "cube") {
+      g.roundRect(cx - R * 0.88, cy - R * 0.88, R * 1.76, R * 1.76, R * 0.28);
+    } else if (kind === "spacer") {
+      g.ellipse(cx, cy, R * 0.86, R * 1.0, 0, 0, TAU);
+    } else if (kind === "pearl") {
+      g.ellipse(cx, cy, R * 0.94, R * 0.84, 0.2, 0, TAU);
+    } else {
+      g.arc(cx, cy, R, 0, TAU);
+    }
+    const base = g.createRadialGradient(cx - R * 0.22, cy - R * 0.24, R * 0.08, cx, cy, R);
+    base.addColorStop(0, mix(sw, "#ffffff", kind === "spacer" || kind === "filigree" ? 0.52 : 0.18));
+    base.addColorStop(0.68, sw);
+    base.addColorStop(1, mix(sw, "#000000", kind === "spacer" || kind === "cube" ? 0.36 : 0.2));
     g.fillStyle = base;
     g.fill();
 
     g.save();
     g.clip();
-    const veins = 2 + Math.floor(rand() * 3);
-    for (let i = 0; i < veins; i++) {
-      const a = rand() * TAU;
+    if (kind === "tigereye") {
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.ellipse(cx, cy + i * R * 0.32, R * 1.4, R * 0.16, -0.25, 0, TAU);
+        g.fillStyle = i % 2 === 0 ? "rgba(218, 165, 86, 0.62)" : "rgba(28, 14, 6, 0.58)";
+        g.fill();
+      }
+    } else if (kind === "millefiori") {
+      const petals = ["#f2a6b2", "#f9e386", "#ffffff", "#63b7a0", "#7ba6d8"];
+      for (let i = 0; i < 6; i++) {
+        const fx = cx + (rand() - 0.5) * R * 1.25;
+        const fy = cy + (rand() - 0.5) * R * 1.25;
+        const fr = R * (0.18 + rand() * 0.12);
+        g.fillStyle = petals[i % petals.length];
+        g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
+        g.fillStyle = "#fff8dc";
+        g.beginPath(); g.arc(fx, fy, fr * 0.38, 0, TAU); g.fill();
+      }
+    } else if (kind === "opal") {
+      const tints = ["rgba(246,198,192,0.55)", "rgba(182,226,214,0.52)", "rgba(214,196,238,0.48)", "rgba(255,244,196,0.5)"];
+      for (let i = 0; i < 12; i++) {
+        g.fillStyle = tints[i % tints.length];
+        g.beginPath();
+        g.ellipse(cx + (rand() - 0.5) * R * 1.5, cy + (rand() - 0.5) * R * 1.5, R * 0.24, R * 0.14, rand() * TAU, 0, TAU);
+        g.fill();
+      }
+    } else if (kind === "amber") {
+      for (let i = 0; i < 14; i++) {
+        g.fillStyle = i % 2 ? "rgba(255, 224, 132, 0.7)" : "rgba(148, 72, 16, 0.45)";
+        g.beginPath();
+        g.arc(cx + (rand() - 0.5) * R * 1.4, cy + (rand() - 0.5) * R * 1.4, R * (0.06 + rand() * 0.1), 0, TAU);
+        g.fill();
+      }
+    } else if (kind === "cloisonne") {
+      g.strokeStyle = "rgba(232, 198, 126, 0.85)";
+      g.lineWidth = Math.max(0.8, R * 0.08);
+      g.beginPath(); g.arc(cx, cy, R * 0.68, 0, TAU); g.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU;
+        g.fillStyle = i % 2 ? "#f8e2b2" : "#e398a1";
+        g.beginPath(); g.arc(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42, R * 0.13, 0, TAU); g.fill();
+      }
+    } else if (kind === "jade" || kind === "quartz") {
+      for (let i = 0; i < 4; i++) {
+        const a = rand() * TAU;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a) * R * 1.3, cy + Math.sin(a) * R * 1.3);
+        g.bezierCurveTo(cx + (rand() - 0.5) * R * 2, cy + (rand() - 0.5) * R * 2, cx + (rand() - 0.5) * R * 2, cy + (rand() - 0.5) * R * 2, cx - Math.cos(a) * R * 1.3, cy - Math.sin(a) * R * 1.3);
+        g.strokeStyle = i % 2 ? mix(sw, "#ffffff", 0.65, 0.36) : mix(sw, "#203020", 0.35, 0.24);
+        g.lineWidth = R * (0.08 + rand() * 0.16);
+        g.stroke();
+      }
+    } else if (kind === "spacer" || kind === "filigree") {
+      g.strokeStyle = "rgba(80, 52, 16, 0.35)";
+      g.lineWidth = Math.max(0.8, R * 0.12);
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath(); g.moveTo(cx + k * R * 0.28, cy - R); g.lineTo(cx + k * R * 0.28, cy + R); g.stroke();
+      }
+    } else if (kind === "charm") {
+      g.strokeStyle = "rgba(255, 240, 195, 0.78)";
+      g.lineWidth = Math.max(1, R * 0.14);
+      g.beginPath(); g.ellipse(cx, cy, R * 0.85, R * 0.32, 0, 0, TAU); g.stroke();
+    } else if (kind === "plain") {
+      // subtle mineral sheen only so plain colours stay clean and crisp
       g.beginPath();
-      g.moveTo(cx + Math.cos(a) * R * 1.3, cy + Math.sin(a) * R * 1.3);
-      g.bezierCurveTo(
-        cx + (rand() - 0.5) * R * 2, cy + (rand() - 0.5) * R * 2,
-        cx + (rand() - 0.5) * R * 2, cy + (rand() - 0.5) * R * 2,
-        cx - Math.cos(a) * R * 1.3, cy - Math.sin(a) * R * 1.3
-      );
-      g.strokeStyle = i % 2 ? mix(sw, "#ffffff", 0.55, 0.32) : mix(sw, "#2a2014", 0.35, 0.22);
-      g.lineWidth = R * (0.05 + rand() * 0.16);
-      g.stroke();
-    }
-    for (let i = 0; i < 9; i++) {
-      g.beginPath();
-      g.arc(cx + (rand() - 0.5) * R * 1.8, cy + (rand() - 0.5) * R * 1.8, R * (0.03 + rand() * 0.06), 0, TAU);
-      g.fillStyle = rand() > 0.5 ? mix(sw, "#000000", 0.4, 0.22) : mix(sw, "#ffffff", 0.6, 0.3);
+      g.arc(cx + R * 0.22, cy + R * 0.26, R * 0.35, 0, TAU);
+      g.fillStyle = mix(sw, "#ffffff", 0.32, 0.18);
       g.fill();
     }
+
     // thread holes where the cord enters and leaves (x axis = cord tangent)
     [-1, 1].forEach((side) => {
       g.beginPath();
@@ -782,10 +851,17 @@
     const well = e.target.closest("[data-well]");
     if (!well || phase !== "edit" || drag) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    e.preventDefault();
-    try { well.setPointerCapture(e.pointerId); } catch (_) {}
+    // On touch, allow native horizontal scroll inside the bead tray until user drags upward
+    if (e.pointerType !== "touch") {
+      e.preventDefault();
+      try { well.setPointerCapture(e.pointerId); } catch (_) {}
+    }
     trackPointer(e);
-    drag = { mode: "pending", id: well.dataset.well, sourceEl: well, x0: e.clientX, y0: e.clientY, pointerId: e.pointerId };
+    drag = {
+      mode: "pending", id: well.dataset.well, sourceEl: well,
+      x0: e.clientX, y0: e.clientY, pointerId: e.pointerId,
+      isTouch: e.pointerType === "touch"
+    };
   }
 
   function onStageDown(e) {
@@ -833,7 +909,23 @@
     drag.y = y;
 
     if (drag.mode === "pending") {
-      if (Math.hypot(x - drag.x0, y - drag.y0) > 6) {
+      const dx = x - drag.x0;
+      const dy = y - drag.y0;
+      if (drag.isTouch) {
+        // Horizontal flick scrolls the tray; dragging upward lifts the bead onto the cord
+        if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 9) {
+          drag = null;
+          return;
+        }
+        if (dy < -9 && Math.abs(dy) >= Math.abs(dx) * 0.75) {
+          const source = drag.sourceEl;
+          source.classList.add("is-lifted");
+          startGhost(drag.id, x, y, "tray", { sourceEl: source, pointerId: drag.pointerId });
+          hideCoach();
+        }
+        return;
+      }
+      if (Math.hypot(dx, dy) > 6) {
         const source = drag.sourceEl;
         source.classList.add("is-lifted");
         startGhost(drag.id, x, y, "tray", { sourceEl: source, pointerId: drag.pointerId });
@@ -1290,7 +1382,7 @@
 
   function captureThumbnail() {
     const list = realBeads();
-    if (!list.length) return "assets/img/hero-collection.jpg";
+    if (!list.length) return "assets/img/mirror-trio.jpg";
     const size = 240;
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
@@ -1344,7 +1436,7 @@
       g.restore();
     });
 
-    try { return canvas.toDataURL("image/jpeg", 0.82); } catch (_) { return "assets/img/hero-collection.jpg"; }
+    try { return canvas.toDataURL("image/jpeg", 0.82); } catch (_) { return "assets/img/mirror-trio.jpg"; }
   }
 
   function drawBracelet(morphProgress = 1, reverseFrom = null) {
@@ -1728,9 +1820,23 @@
      DOM Builders & Refresh
      ---------------------------------------------------------------------- */
   function renderFilters() {
+    const catMount = $("[data-cat-filters]");
+    if (catMount) {
+      const cats = [
+        { id: "all", label: "All beads" },
+        { id: "plain", label: "Plain (16)" },
+        { id: "artisan", label: "Artisan" },
+        { id: "accent", label: "Metal & pearl" }
+      ];
+      catMount.innerHTML = cats.map((c) => `
+        <button class="bs-chip bs-chip--cat" type="button" data-cat-filter="${c.id}" aria-pressed="${catFilter === c.id}">${c.label}</button>
+      `).join("");
+    }
     const mount = $("[data-filters]");
     if (!mount) return;
-    const colors = ["all", ...new Set(beads.map((b) => b.color))];
+    const pool = catFilter === "all" ? beads : beads.filter((b) => b.category === catFilter);
+    const colors = ["all", ...new Set(pool.map((b) => b.color))];
+    if (!colors.includes(filter)) filter = "all";
     mount.innerHTML = colors.map((c) => `
       <button class="bs-chip" type="button" data-filter="${escape(c)}" aria-pressed="${filter === c}">${c === "all" ? "All shades" : escape(c)}</button>
     `).join("");
@@ -1755,16 +1861,20 @@
   function renderWells() {
     const mount = $("[data-wells]");
     if (!mount) return;
-    const list = filter === "all" ? beads : beads.filter((b) => b.color === filter);
+    const list = beads.filter((b) =>
+      (catFilter === "all" || b.category === catFilter) &&
+      (filter === "all" || b.color === filter)
+    );
     const counts = beadCounts();
     mount.innerHTML = list.map((b, i) => {
       const count = counts.get(b.id) || 0;
       const price = configuredPrice(b);
+      const kindCls = b.kind ? ` bs-well-bead--${b.kind}` : "";
       return `
-        <button class="bs-well" type="button" role="listitem" data-well="${b.id}" style="--c:${b.swatch};--i:${i}" aria-label="Drag or tap to thread ${escape(b.name)} (${escape(b.meaning)})">
-          <span class="bs-well-bead"></span>
+        <button class="bs-well" type="button" role="listitem" data-well="${b.id}" style="--c:${b.swatch};--i:${Math.min(i, 12)}" aria-label="Drag or tap to thread ${escape(b.name)} (${escape(b.meaning)})">
+          <span class="bs-well-bead${kindCls}"></span>
           <span class="bs-well-name">${escape(b.name)}</span>
-          <span class="bs-well-price">${price == null ? "TODO" : store.formatMoney(price)}</span>
+          <span class="bs-well-price">${price == null ? (b.category === "plain" ? b.color : b.category) : store.formatMoney(price)}</span>
           ${count ? `<span class="bs-well-count" data-well-count="${b.id}">${count}</span>` : ""}
         </button>`;
     }).join("");
@@ -1907,7 +2017,7 @@
     if (!mount) return;
     mount.innerHTML = saved.length ? saved.map((d) => `
       <div class="bs-saved-row">
-        <img src="${d.image || "assets/img/hero-collection.jpg"}" alt="" width="56" height="56">
+        <img src="${d.image || "assets/img/mirror-trio.jpg"}" alt="" width="56" height="56">
         <div><strong>${escape(d.name)}</strong><small>${(d.sequence || []).length} beads · ${labelPrice(d.priceTotal)}</small></div>
         <button type="button" data-load-saved="${d.id}">Load</button>
         <button type="button" data-delete-saved="${d.id}" aria-label="Delete ${escape(d.name)}">×</button>
@@ -1987,6 +2097,14 @@
   window.addEventListener("pointercancel", onUp);
 
   document.addEventListener("click", (e) => {
+    const catBtn = e.target.closest("[data-cat-filter]");
+    if (catBtn) {
+      catFilter = catBtn.dataset.catFilter;
+      renderFilters();
+      renderWells();
+      return;
+    }
+
     const filterBtn = e.target.closest("[data-filter]");
     if (filterBtn) {
       filter = filterBtn.dataset.filter;
