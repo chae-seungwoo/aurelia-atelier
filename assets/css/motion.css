@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Aurelia Atelier — Cross-Document Page Transitions & Editorial UI Polish
-   Inspired by modern MPA View Transitions (@view-transition { navigation: auto })
+   Aurelia Atelier — 「拈花」 Page Transitions, 2D Ornaments & Norse Story UI
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -16,25 +15,25 @@ body:not(.studio-body) .site-header {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.42s;
+  animation-duration: 0.56s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root) {
-  animation-name: aureliaPageOut;
+  animation-name: nianhuaPageOut;
 }
 
 ::view-transition-new(root) {
-  animation-name: aureliaPageIn;
+  animation-name: nianhuaPageIn;
 }
 
 ::view-transition-group(site-header) {
-  animation-duration: 0.32s;
+  animation-duration: 0.34s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-group(product-hero) {
-  animation-duration: 0.48s;
+  animation-duration: 0.58s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -45,60 +44,237 @@ body:not(.studio-body) .site-header {
   border-radius: inherit;
 }
 
-@keyframes aureliaPageOut {
+@keyframes nianhuaPageOut {
   from {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
   }
   to {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: scale(0.985) translateY(-10px);
+    filter: blur(2px);
   }
 }
 
-@keyframes aureliaPageIn {
+@keyframes nianhuaPageIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: scale(1.018) translateY(14px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
   }
-}
-
-/* Fallback page-transition veil when native @view-transition is unavailable */
-.page-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 520px at 50% 35%, rgba(255, 251, 243, 0.96), rgba(243, 236, 223, 0.99));
-  opacity: 0;
-  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.page-veil.is-entering,
-.page-veil.is-leaving {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /* --------------------------------------------------------------------------
-   Editorial Surface Polish & Micro-Interactions
+   「拈花」 Radial Petal-Aperture Veil (click-origin bloom across pages)
+   -------------------------------------------------------------------------- */
+.nianhua-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(640px 480px at var(--pt-x, 50%) var(--pt-y, 50%), rgba(255, 250, 240, 0.98), rgba(243, 236, 223, 0.99) 70%),
+    #f3ecdf;
+  clip-path: circle(0% at var(--pt-x, 50%) var(--pt-y, 50%));
+  opacity: 0;
+  transition:
+    clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.nianhua-veil.is-leaving {
+  pointer-events: auto;
+  opacity: 1;
+  clip-path: circle(155% at var(--pt-x, 50%) var(--pt-y, 50%));
+}
+
+.nianhua-veil.is-entering {
+  opacity: 1;
+  clip-path: circle(155% at 50% 50%);
+  transition:
+    clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nianhua-veil.is-entering.is-opened {
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+}
+
+.nianhua-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 133, 82, 0.55);
+  display: grid;
+  place-items: center;
+  transform: scale(0.75) rotate(-18deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s;
+}
+
+.nianhua-veil.is-leaving .nianhua-ring,
+.nianhua-veil.is-entering .nianhua-ring {
+  transform: scale(1) rotate(0deg);
+}
+
+.nianhua-ring::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(169, 133, 82, 0.28);
+  animation: nianhuaSpin 16s linear infinite;
+}
+
+.nianhua-ring svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #a98552;
+  stroke-width: 1;
+}
+
+.nianhua-petal {
+  position: absolute;
+  width: 16px;
+  height: 28px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, rgba(227, 180, 170, 0.55), rgba(169, 133, 82, 0.28));
+  left: var(--px, 50%);
+  top: var(--py, 50%);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--pr, 0deg)) scale(0.6);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+}
+
+.nianhua-veil.is-leaving .nianhua-petal {
+  opacity: 0.9;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -40px))) rotate(calc(var(--pr, 0deg) + 38deg)) scale(1);
+}
+
+@keyframes nianhuaSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Soft arrival lift for storefront content */
+body:not(.studio-body) main {
+  animation: nianhuaLiftIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nianhuaLiftIn {
+  from { opacity: 0.01; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   Editorial Surface Polish & Sharp Landscape Hero Framing for mirror-trio.jpg
    -------------------------------------------------------------------------- */
 body:not(.studio-body)::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.2;
+  opacity: 0.18;
   z-index: 1;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Crisp hairline luxury card borders & warm illumination */
+/* Match 3:2 landscape mirror-trio.jpg so all 3 pieces are crisp and uncropped */
+.hero-frame {
+  aspect-ratio: 3 / 2 !important;
+  border-radius: 260px 260px 20px 20px !important;
+  max-height: none !important;
+}
+
+.hero-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.intro-visual img {
+  aspect-ratio: 3 / 2 !important;
+  width: 100%;
+  height: auto !important;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* --------------------------------------------------------------------------
+   2D Hand-Drawn Decorative Botanical Ornaments (blend seamlessly into linen)
+   -------------------------------------------------------------------------- */
+.ornament-decor {
+  position: relative;
+  overflow: hidden;
+}
+
+.ornament-float {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+  z-index: 0;
+  animation: ornamentBreathe 10s ease-in-out infinite;
+}
+
+.ornament-float--hero {
+  left: -48px;
+  bottom: -24px;
+  width: clamp(140px, 16vw, 220px);
+  opacity: 0.42;
+}
+
+.ornament-float--themes {
+  right: -30px;
+  top: 10px;
+  width: clamp(150px, 18vw, 250px);
+  opacity: 0.36;
+  animation-delay: -3s;
+}
+
+.ornament-float--story {
+  right: -34px;
+  bottom: -18px;
+  width: clamp(160px, 17vw, 240px);
+  opacity: 0.42;
+  animation-delay: -6s;
+}
+
+.ornament-float--shop {
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(130px, 14vw, 200px);
+  opacity: 0.48;
+  animation: none;
+}
+
+@keyframes ornamentBreathe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.2deg); }
+}
+
+@media (max-width: 900px) {
+  .ornament-float--shop,
+  .ornament-float--themes { display: none; }
+  .ornament-float--hero { width: 120px; left: -24px; bottom: -16px; opacity: 0.28; }
+}
+
+/* --------------------------------------------------------------------------
+   Product Cards & Grid (4 balanced columns on wide screens, 2 on tablet)
+   -------------------------------------------------------------------------- */
 body:not(.studio-body) .product,
 body:not(.studio-body) .theme-card,
 body:not(.studio-body) .essential-card,
@@ -117,7 +293,6 @@ body:not(.studio-body) .coming-card:hover {
   box-shadow: 0 22px 44px -18px rgba(60, 45, 25, 0.14);
 }
 
-/* Product media zoom + frosted quick pill slide-up */
 body:not(.studio-body) .product-media > img {
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -126,17 +301,69 @@ body:not(.studio-body) .product:hover .product-media > img {
   transform: scale(1.045);
 }
 
-body:not(.studio-body) .product-media .quick {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition:
-    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+.signature-card--sketch .product-media {
+  background: #f3ecdf;
 }
 
-/* PDP main image thumbnail crossfade */
-[data-pdp-main] {
+.signature-card--sketch .product-media > img {
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  padding: 12px;
+}
+
+.product-rune-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.rune-glyph {
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+@media (min-width: 1120px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1119px) and (min-width: 641px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Product Detail Page — Exclusive Norse Myth Chapter & Ornament
+   -------------------------------------------------------------------------- */
+body:not(.studio-body) .pdp-main img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdp-main--sketch {
+  background: #f3ecdf;
+  border: 1px solid rgba(169, 133, 82, 0.24);
+}
+
+.pdp-main--sketch img {
+  mix-blend-mode: multiply;
+  object-fit: contain !important;
+  padding: 24px;
 }
 
 [data-pdp-main].is-swapping {
@@ -144,7 +371,132 @@ body:not(.studio-body) .product-media .quick {
   transform: scale(0.99);
 }
 
-/* Upgraded primary button gold shimmer & link underline draw */
+body:not(.studio-body) .pdp-thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+}
+
+body:not(.studio-body) .pdp-thumb img,
+body:not(.studio-body) .insta-item img,
+body:not(.studio-body) .cat-circle img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+body:not(.studio-body) .cat-circle img {
+  height: 100%;
+}
+
+.pdp-myth-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pdp-ornament {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.pdp-myth-card {
+  margin: 22px 0;
+  padding: 22px 24px;
+  border: 1px solid rgba(169, 133, 82, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(250, 246, 238, 0.9), rgba(243, 236, 223, 0.72));
+}
+
+.pdp-myth-kicker {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pdp-myth-card > p {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.pdp-symbols {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(37, 38, 31, 0.12);
+}
+
+.pdp-symbol-item strong {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--olive);
+  font-weight: 500;
+}
+
+.pdp-symbol-item p {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pdp-buy--dual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pdp-buy--dual .btn {
+  flex: 1 1 200px;
+}
+
+.pdp-chapter-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  margin: 56px 0 12px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.pdp-chapter-nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: color 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdp-chapter-nav a:hover { color: var(--gold); transform: translateY(-1px); }
+.pdp-chapter-nav span { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.pdp-chapter-nav strong { font-family: var(--serif); font-size: 22px; font-weight: 400; font-style: italic; }
+.pdp-chapter-all { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; align-items: center; color: var(--olive); }
+.pdp-chapter-next { text-align: right; align-items: flex-end; }
+
+@media (max-width: 680px) {
+  .pdp-ornament { width: 82px; height: 82px; }
+  .pdp-myth-card { padding: 18px; }
+  .pdp-myth-card > p { font-size: 16.5px; }
+  .pdp-chapter-nav { grid-template-columns: 1fr 1fr; }
+  .pdp-chapter-all { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Button Gold Shimmer, Link Underline & Cart Badge Pop
+   -------------------------------------------------------------------------- */
 body:not(.studio-body) .btn {
   position: relative;
   overflow: hidden;
@@ -160,33 +512,20 @@ body:not(.studio-body) .btn::after {
   pointer-events: none;
 }
 
-body:not(.studio-body) .btn:hover::after {
-  transform: translateX(125%);
-}
+body:not(.studio-body) .btn:hover::after { transform: translateX(125%); }
 
-body:not(.studio-body) .link {
-  position: relative;
-}
-
+body:not(.studio-body) .link { position: relative; }
 body:not(.studio-body) .link::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  height: 1px;
+  left: 0; right: 0; bottom: -3px; height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
+body:not(.studio-body) .link:hover::after { transform: scaleX(1); transform-origin: left; }
 
-body:not(.studio-body) .link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Cart drawer & badge pop */
 .cart-drawer {
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.52s;
 }
@@ -201,63 +540,14 @@ body:not(.studio-body) .link:hover::after {
   100% { transform: scale(1); }
 }
 
-/* Homepage Bead Studio showcase pedestal glow */
 .diy-home-studio {
   position: relative;
   border: 1px solid rgba(169, 133, 82, 0.22);
-  box-shadow:
-    0 28px 64px -28px rgba(60, 45, 25, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: 0 28px 64px -28px rgba(60, 45, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .diy-home-actions .btn {
   box-shadow: 0 14px 28px -12px rgba(37, 38, 31, 0.35);
-}
-
-/* Refined responsive catalog & gallery layouts for new photography */
-@media (min-width: 1120px) {
-  body:not(.studio-body) .product-grid--three,
-  body:not(.studio-body) .product-grid--shop {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 26px;
-  }
-}
-
-@media (max-width: 1119px) and (min-width: 641px) {
-  body:not(.studio-body) .product-grid--three,
-  body:not(.studio-body) .product-grid--shop {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-  }
-}
-
-body:not(.studio-body) .pdp-thumbs {
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 10px;
-}
-
-body:not(.studio-body) .pdp-thumb img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-}
-
-body:not(.studio-body) .insta-item img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-}
-
-body:not(.studio-body) .cat-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-body:not(.studio-body) .pdp-main img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 
 /* Reduced motion guard */
@@ -265,20 +555,11 @@ body:not(.studio-body) .pdp-main img {
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-group(site-header),
-  ::view-transition-group(product-hero) {
-    animation: none !important;
-  }
-
-  .page-veil {
-    display: none !important;
-  }
-
+  ::view-transition-group(product-hero) { animation: none !important; }
+  body:not(.studio-body) main { animation: none !important; }
+  .nianhua-veil { display: none !important; }
+  .ornament-float { animation: none !important; }
   body:not(.studio-body) .btn::after,
-  body:not(.studio-body) .link::after {
-    display: none;
-  }
-
-  .cart-count.is-bump {
-    animation: none;
-  }
+  body:not(.studio-body) .link::after { display: none; }
+  .cart-count.is-bump { animation: none; }
 }

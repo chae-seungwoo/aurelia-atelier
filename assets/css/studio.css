@@ -548,12 +548,23 @@
 .bs-cord[aria-checked="true"] { box-shadow: 0 0 0 1.5px var(--bs-ink); transform: scale(1.1); }
 
 .bs-wells {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 133, 82, 0.35) transparent;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
 }
+.bs-wells::-webkit-scrollbar { height: 5px; }
+.bs-wells::-webkit-scrollbar-thumb { background: rgba(169, 133, 82, 0.35); border-radius: 99px; }
 .bs-well {
   position: relative;
+  flex: 0 0 82px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -561,12 +572,14 @@
   padding: 10px 4px 8px;
   border-radius: 18px;
   background: radial-gradient(closest-side, rgba(214, 196, 166, 0.32), transparent 85%);
-  touch-action: none;
+  touch-action: pan-x;
   cursor: grab;
   transition: background 0.3s, transform 0.35s var(--bs-ease);
-  animation: bs-well-in 0.55s var(--bs-ease) both;
-  animation-delay: calc(var(--i, 0) * 32ms);
+  animation: bs-well-in 0.5s var(--bs-ease) both;
+  animation-delay: calc(var(--i, 0) * 24ms);
 }
+.bs-chip--cat { font-weight: 500; border-color: rgba(169, 133, 82, 0.35); }
+.bs-cat-filters { padding-right: 10px; border-right: 1px solid var(--bs-line); }
 @keyframes bs-well-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
 .bs-well:hover { background: radial-gradient(closest-side, rgba(214, 196, 166, 0.55), transparent 90%); }
 .bs-well:active { cursor: grabbing; }
@@ -584,6 +597,73 @@
   transition: transform 0.45s var(--bs-spring), box-shadow 0.45s var(--bs-ease);
 }
 .bs-well:hover .bs-well-bead { transform: translateY(-5px) scale(1.08); box-shadow: 0 16px 16px -8px rgba(50, 35, 20, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.12); }
+/* Distinct visual bead-type styling in the tray */
+.bs-well-bead--tigereye {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 240, 200, 0.72) 0 10%, transparent 32%),
+    repeating-linear-gradient(162deg, #241208 0 6px, #b87c35 6px 11px, #5b3114 11px 16px);
+}
+.bs-well-bead--millefiori {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85) 0 8%, transparent 30%),
+    radial-gradient(circle at 64% 48%, #f2a6b2 0 12%, transparent 15%),
+    radial-gradient(circle at 35% 62%, #f9e386 0 10%, transparent 13%),
+    radial-gradient(circle at 52% 28%, #ffffff 0 8%, transparent 11%),
+    radial-gradient(circle at 50% 55%, #66ab92 0 58%, #346050 100%);
+}
+.bs-well-bead--opal {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92) 0 10%, transparent 32%),
+    radial-gradient(circle at 68% 36%, rgba(176, 228, 212, 0.72), transparent 42%),
+    radial-gradient(circle at 34% 72%, rgba(246, 188, 178, 0.78), transparent 45%),
+    radial-gradient(circle at 50% 50%, #e9c9c0 0 60%, #a58079 100%);
+}
+.bs-well-bead--amber {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 250, 220, 0.92) 0 10%, transparent 32%),
+    radial-gradient(circle at 62% 58%, rgba(255, 210, 100, 0.72) 0 16%, transparent 34%),
+    radial-gradient(circle at 46% 50%, #df9e3d 0 56%, #7d4010 100%);
+}
+.bs-well-bead--cloisonne {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.8) 0 9%, transparent 30%),
+    radial-gradient(circle at 50% 50%, transparent 0 42%, rgba(232, 198, 126, 0.9) 43% 48%, transparent 50%),
+    radial-gradient(circle at 50% 52%, #528aa4 0 56%, #264859 100%);
+}
+.bs-well-bead--spacer {
+  width: 24px;
+  height: 36px;
+  margin-block: 2px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #7c5c2c, #f0d79f 38%, #c6a05d 68%, #6d4f22);
+}
+.bs-well-bead--filigree {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(245, 224, 175, 0.9) 0 24%, #8d6931 28% 36%, #e7c985 40% 52%, #755320 100%);
+  border: 2px dotted rgba(255, 244, 214, 0.78);
+}
+.bs-well-bead--cube {
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  margin-block: 3px;
+  background: linear-gradient(135deg, #ebd29d 0%, #a98552 52%, #684c24 100%);
+}
+.bs-well-bead--pearl {
+  border-radius: 52% 48% 46% 54% / 50% 54% 46% 50%;
+  background:
+    radial-gradient(circle at 30% 28%, #ffffff 0 18%, rgba(255, 255, 255, 0.35) 36%, transparent 52%),
+    radial-gradient(circle at 55% 58%, #f4ede2 0 58%, #c9beac 100%);
+}
+.bs-well-bead--charm {
+  width: 30px;
+  height: 36px;
+  margin-block: 2px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background:
+    radial-gradient(circle at 34% 28%, #fff4d2 0 14%, transparent 38%),
+    linear-gradient(180deg, #ecd092, #b48640 72%, #6f4e1e);
+}
 .bs-well.is-lifted .bs-well-bead { transform: scale(0.4); opacity: 0.25; }
 .bs-well-name { font-size: 11px; line-height: 1.2; text-align: center; color: var(--bs-ink); }
 .bs-well-price { font-size: 9px; letter-spacing: 0.08em; color: var(--bs-muted); }
@@ -753,17 +833,21 @@
   .bs-hud .bs-wrist, .bs-hud .bs-stats, .bs-hud .bs-order-wrap, .bs-hud > .bs-status { display: none; }
   .bs-tool { height: 34px; }
 
-  .bs-tray { margin: 0 8px 8px; padding: 12px 12px 8px; border-radius: 20px; }
+  .bs-tray { margin: 0 8px max(8px, env(safe-area-inset-bottom)); padding: 12px 12px 10px; border-radius: 20px; }
   .bs-tray-title { display: none; }
   .bs-tray-head { margin-bottom: 8px; }
-  .bs-tray-controls { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+  .bs-tray-controls { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
   .bs-filters, .bs-recipes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .bs-cat-filters { padding-right: 0; border-right: 0; }
   .bs-filters::-webkit-scrollbar, .bs-recipes::-webkit-scrollbar { display: none; }
   .bs-row { min-width: 0; }
-  .bs-wells { grid-template-columns: repeat(6, 1fr); gap: 2px; }
-  .bs-well { padding: 6px 0 4px; gap: 3px; }
-  .bs-well-bead { width: 32px; height: 32px; }
-  .bs-well-name { font-size: 9px; }
+  .bs-wells { gap: 4px; padding-bottom: 4px; }
+  .bs-well { flex: 0 0 68px; padding: 6px 2px 4px; gap: 4px; }
+  .bs-well-bead { width: 34px; height: 34px; }
+  .bs-well-bead--spacer { width: 20px; height: 30px; }
+  .bs-well-bead--cube { width: 30px; height: 30px; }
+  .bs-well-bead--charm { width: 26px; height: 32px; }
+  .bs-well-name { font-size: 9.5px; white-space: nowrap; }
   .bs-well-price, .bs-tray-note { display: none; }
 
   .bs-finale {
