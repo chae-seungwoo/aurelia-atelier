@@ -1,10 +1,6 @@
-/* Aurelia Atelier — 3D Bespoke Bead Studio
-   Powered by GitHub open-source libraries:
-   - Three.js (mrdoob/three.js) for physically-lit 3D bracelet & open cord
-   - SortableJS (SortableJS/Sortable) for tactile drag-and-drop & touch reordering
-   - GSAP (greensock/GSAP) for spring motion
-   - canvas-confetti (catdad/canvas-confetti) for completion shimmer
-   Includes an automatic 2D Canvas fallback if WebGL is unavailable. */
+/* Aurelia Atelier — Minimal Single-Cord Bead Studio
+   60fps Retina jewel sprites, parabolic fly-in threading, live bead-parting drag,
+   smooth Silk Cord <-> 3D-perspective Bracelet Ring morph, zero DOM thrashing. */
 (function () {
   "use strict";
 
@@ -19,84 +15,78 @@
   const findBead = (id) => BEADS.find((b) => b.id === id);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const easeOutBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   const TAU = Math.PI * 2;
-  const escape = (v) => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const now = () => performance.now();
 
   const KEYS = {
-    designs: "aurelia.designs.v1",
     handoff: "aurelia.diy.handoff",
-    draft: "aurelia.studio3d.draft.v1",
-    sound: "aurelia.studio.sound"
+    draft: "aurelia.studio.minimal.v1"
   };
 
   const CORDS = [
-    { id: "champagne", name: "Champagne silk", hex: "#c7ab7c", int: 0xc7ab7c },
-    { id: "olive", name: "Olive silk", hex: "#5f6647", int: 0x5f6647 },
-    { id: "rose", name: "Rose silk", hex: "#c88d85", int: 0xc88d85 },
-    { id: "ink", name: "Obsidian silk", hex: "#35362e", int: 0x35362e }
+    { id: "champagne", name: "Champagne silk", base: "#cbb082", dark: "#8b6f42", light: "#f6ead1" },
+    { id: "olive", name: "Olive silk", base: "#626a4b", dark: "#353b27", light: "#a8b18c" },
+    { id: "rose", name: "Rose silk", base: "#ca8e86", dark: "#8c5750", light: "#f4d1ca" },
+    { id: "ink", name: "Obsidian silk", base: "#393a32", dark: "#171812", light: "#87897d" }
   ];
 
-  const MAX_BEADS = 36;
-  const MAX_UNDO = 40;
+  const MAX_BEADS = 30;
+  const MAX_UNDO = 30;
 
   /* ── State ─────────────────────────────────────────────────────────────── */
   let uidSeq = 0;
-  let strand = []; // [{ uid, id, mm }]
+  let strand = [];    // [{ uid, id, mm, x, y, tx, ty, scale, born }]
+  let flights = [];   // [{ id, mm, x0, y0, x1, y1, t0, dur, onDone, back }]
+  let falling = [];   // [{ id, mm, x, y, vx, vy, rot, vr, alpha }]
+  let ripples = [];   // [{ x, y, r, t0 }]
+  let sparks = [];    // [{ x, y, vx, vy, r, life, col }]
   let undoStack = [];
-  let redoStack = [];
-  let selectedUid = null;
-  let viewMode = "loop";     // "loop" | "cord"
-  let modeBlend = 0;         // 0 = loop, 1 = open cord
-  let surface = "linen";     // "linen" | "velvet" | "obsidian"
+  let viewMode = "cord";     // "cord" | "ring"
+  let ringBlend = 0;         // 0 = single silk cord, 1 = tilted bracelet ring
+  let ringSpin = 0;
+  let ringVel = 0.003;
   let cordId = "champagne";
   let wristCm = 16;
   let mirrorOn = false;
-  let defaultMm = 8;
   let catFilter = "all";
-  let shadeFilter = "all";
-  let soundOn = readJson(KEYS.sound, false) === true;
-  let saved = readJson(KEYS.designs, []);
-  if (!Array.isArray(saved)) saved = [];
+  let recipeCursor = 0;
+  let selectedUid = null;
+  let drag = null;
+  let toastTimer = null;
 
-  /* ── Storage Helpers ───────────────────────────────────────────────────── */
-  function readJson(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch (_) { return fallback; }
-  }
-  function writeJson(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (_) { return false; }
-  }
+  const stageEl = $("[data-stage]");
+  const canvas = $("[data-canvas]");
+  const fxCanvas = $("[data-fx]");
+  const ctx = canvas.getContext("2d");
+  const fctx = fxCanvas.getContext("2d");
+  const railEl = $("[data-rail]");
+  const popEl = $("[data-pop]");
+
+  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  let stageW = 800, stageH = 420;
+  let stageRect = { left: 0, top: 0, width: 800, height: 420 };
+  let winW = window.innerWidth, winH = window.innerHeight;
+
   const cordObj = () => CORDS.find((c) => c.id === cordId) || CORDS[0];
-  const snapshotStrand = () => strand.map((b) => ({ id: b.id, mm: b.mm }));
-  const makeNode = (id, mm) => {
+  const makeNode = (id, mm, x, y) => {
     const def = findBead(id);
-    const size = mm || (def?.category === "accent" ? def.diameterMm : defaultMm) || def?.diameterMm || 8;
-    return { uid: `n${++uidSeq}`, id, mm: size };
+    return {
+      uid: `b${++uidSeq}`,
+      id,
+      mm: mm || def?.diameterMm || 8,
+      x: x ?? stageW * 0.5,
+      y: y ?? stageH * 0.5,
+      tx: x ?? stageW * 0.5,
+      ty: y ?? stageH * 0.5,
+      scale: 0.4,
+      born: now()
+    };
   };
 
-  /* ── Soft Crystal Sound (WebAudio, opt-in) ─────────────────────────────── */
-  let actx = null;
-  function playChime(freq = 1650, dur = 0.09, vol = 0.06, delay = 0) {
-    if (!soundOn) return;
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime + delay;
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(freq * 0.72, t + dur);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(actx.destination);
-      o.start(t);
-      o.stop(t + dur + 0.02);
-    } catch (_) {}
-  }
-
-  /* ── Procedural Bead Texture Canvas (shared by Three.js & 2D fallback) ─── */
-  const texCanvasCache = new Map();
+  function readJson(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch (_) { return fb; } }
+  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
   function hexRgb(hex) {
     const h = hex.replace("#", "");
     const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
@@ -116,1034 +106,1042 @@
     return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
-  function beadTextureCanvas(bead) {
-    if (texCanvasCache.has(bead.id)) return texCanvasCache.get(bead.id);
-    const W = 256, H = 128;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    const rand = makeRng(hash(bead.id));
+  /* ── Photorealistic Retina Jewel Bead Sprite Cache (rendered ONCE per bead!) */
+  const spriteCache = new Map();
+  function getBeadSprite(id) {
+    const key = `${id}@${dpr}`;
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    const bead = findBead(id) || { id, swatch: "#d4b073", kind: "plain" };
     const sw = bead.swatch || "#cccccc";
     const kind = bead.kind || "plain";
+    const rand = makeRng(hash(id));
 
-    const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, mixHex(sw, "#ffffff", 0.22));
-    grad.addColorStop(0.5, sw);
-    grad.addColorStop(1, mixHex(sw, "#000000", 0.2));
-    g.fillStyle = grad;
-    g.fillRect(0, 0, W, H);
+    const S = 112; // high-res logical size for razor-sharp scaling
+    const c = document.createElement("canvas");
+    c.width = c.height = Math.round(S * dpr);
+    const g = c.getContext("2d");
+    g.scale(dpr, dpr);
+    const cx = S / 2, cy = S / 2, R = 44;
 
+    // 1. Base jewel silhouette
+    g.save();
+    g.beginPath();
+    if (kind === "spacer") {
+      g.roundRect(cx - R * 0.56, cy - R * 0.96, R * 1.12, R * 1.92, R * 0.42);
+    } else if (kind === "cube") {
+      g.roundRect(cx - R * 0.86, cy - R * 0.86, R * 1.72, R * 1.72, R * 0.28);
+    } else if (kind === "pearl") {
+      g.ellipse(cx, cy, R * 0.98, R * 0.86, -0.14, 0, TAU);
+    } else if (kind === "charm") {
+      g.ellipse(cx, cy + R * 0.08, R * 0.78, R * 0.92, 0, 0, TAU);
+    } else {
+      g.arc(cx, cy, R, 0, TAU);
+    }
+
+    // 2. Material fill: gleaming 18k brushed gold vs luminous translucent glass/stone
+    if (kind === "spacer" || kind === "filigree" || kind === "cube" || kind === "charm") {
+      const mg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      mg.addColorStop(0, "#fff4d2");
+      mg.addColorStop(0.24, "#e6c37a");
+      mg.addColorStop(0.5, "#b68840");
+      mg.addColorStop(0.76, "#78531f");
+      mg.addColorStop(1, "#e1bc72");
+      g.fillStyle = mg;
+      g.fill();
+    } else if (kind === "pearl") {
+      const pg = g.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.06, cx, cy, R * 1.05);
+      pg.addColorStop(0, "#ffffff");
+      pg.addColorStop(0.32, "#fcf8f0");
+      pg.addColorStop(0.68, "#e6dcd0");
+      pg.addColorStop(0.9, "#c9bcae");
+      pg.addColorStop(1, "#f2e7db");
+      g.fillStyle = pg;
+      g.fill();
+    } else {
+      // Real glass/stone: soft top-left core -> rich midtone -> deep edge -> warm bottom-right caustic!
+      const bg = g.createRadialGradient(cx - R * 0.26, cy - R * 0.28, R * 0.08, cx, cy, R);
+      bg.addColorStop(0, mixHex(sw, "#ffffff", 0.42));
+      bg.addColorStop(0.42, sw);
+      bg.addColorStop(0.84, mixHex(sw, "#1a120a", 0.36));
+      bg.addColorStop(1, mixHex(sw, "#120c06", 0.52));
+      g.fillStyle = bg;
+      g.fill();
+    }
+
+    g.clip();
+
+    // 3. Subsurface warm caustic glow on bottom-right (makes glass look translucent & expensive!)
+    if (kind !== "spacer" && kind !== "cube") {
+      const caust = g.createRadialGradient(cx + R * 0.28, cy + R * 0.34, 2, cx + R * 0.24, cy + R * 0.28, R * 0.72);
+      caust.addColorStop(0, mixHex(sw, "#fff8e8", kind === "amber" || kind === "quartz" ? 0.82 : 0.58, 0.72));
+      caust.addColorStop(0.55, mixHex(sw, "#fff2d6", 0.4, 0.22));
+      caust.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = caust;
+      g.fillRect(0, 0, S, S);
+    }
+
+    // 4. Artisan surface craft details
     if (kind === "tigereye") {
-      for (let y = 0; y < H; y += 9) {
-        g.fillStyle = (y / 9) % 2 < 1 ? "rgba(218,162,76,0.68)" : "rgba(26,12,4,0.68)";
-        g.fillRect(0, y, W, 5);
+      for (let i = -4; i <= 4; i++) {
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(-0.32);
+        g.fillStyle = i % 2 === 0 ? "rgba(232,175,84,0.68)" : "rgba(24,11,4,0.74)";
+        g.fillRect(-R * 1.4, i * 11, R * 2.8, i % 2 === 0 ? 5.5 : 6.5);
+        g.restore();
       }
+      // Silky chatoyant tiger-eye sheen streak
+      const sheen = g.createLinearGradient(cx - R, cy - R * 0.4, cx + R, cy + R * 0.4);
+      sheen.addColorStop(0, "rgba(255,230,170,0)");
+      sheen.addColorStop(0.5, "rgba(255,228,158,0.52)");
+      sheen.addColorStop(1, "rgba(255,230,170,0)");
+      g.fillStyle = sheen;
+      g.fillRect(0, 0, S, S);
     } else if (kind === "millefiori") {
-      const cols = ["#f4a6b4", "#fae38a", "#ffffff", "#79b8e0", "#d87a8c"];
-      for (let i = 0; i < 24; i++) {
-        const fx = rand() * W, fy = rand() * H, fr = 6 + rand() * 8;
-        g.fillStyle = cols[i % cols.length];
-        g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
-        g.fillStyle = "#fff8dc";
-        g.beginPath(); g.arc(fx, fy, fr * 0.38, 0, TAU); g.fill();
+      const fCols = ["#f29eab", "#fce488", "#ffffff", "#7eb2df", "#df7a8e"];
+      for (let i = 0; i < 9; i++) {
+        const fx = cx + (rand() - 0.5) * R * 1.35;
+        const fy = cy + (rand() - 0.5) * R * 1.35;
+        const fr = 6 + rand() * 5.5;
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * TAU;
+          g.fillStyle = fCols[i % fCols.length];
+          g.beginPath(); g.arc(fx + Math.cos(a) * fr * 0.52, fy + Math.sin(a) * fr * 0.52, fr * 0.46, 0, TAU); g.fill();
+        }
+        g.fillStyle = "#fff4bd";
+        g.beginPath(); g.arc(fx, fy, fr * 0.36, 0, TAU); g.fill();
       }
     } else if (kind === "opal") {
-      const tints = ["rgba(248,196,190,0.6)", "rgba(176,228,214,0.6)", "rgba(216,196,240,0.55)", "rgba(255,244,196,0.55)"];
-      for (let i = 0; i < 36; i++) {
-        g.fillStyle = tints[i % tints.length];
-        g.beginPath(); g.ellipse(rand() * W, rand() * H, 14 + rand() * 12, 7 + rand() * 6, rand() * TAU, 0, TAU); g.fill();
+      const fire = ["rgba(248,188,184,0.68)", "rgba(166,230,214,0.68)", "rgba(214,192,244,0.58)", "rgba(255,244,186,0.64)"];
+      for (let i = 0; i < 20; i++) {
+        g.fillStyle = fire[i % fire.length];
+        g.beginPath();
+        g.ellipse(cx + (rand() - 0.5) * R * 1.5, cy + (rand() - 0.5) * R * 1.5, 6 + rand() * 9, 4 + rand() * 5, rand() * TAU, 0, TAU);
+        g.fill();
       }
     } else if (kind === "amber") {
-      for (let i = 0; i < 42; i++) {
-        g.fillStyle = i % 2 ? "rgba(255,226,130,0.75)" : "rgba(136,62,12,0.5)";
-        g.beginPath(); g.arc(rand() * W, rand() * H, 2 + rand() * 5, 0, TAU); g.fill();
+      for (let i = 0; i < 18; i++) {
+        g.fillStyle = i % 2 ? "rgba(255,232,144,0.82)" : "rgba(142,60,12,0.52)";
+        g.beginPath();
+        g.ellipse(cx + (rand() - 0.5) * R * 1.3, cy + (rand() - 0.5) * R * 1.3, 2 + rand() * 5, 1.5 + rand() * 3, rand() * TAU, 0, TAU);
+        g.fill();
       }
     } else if (kind === "cloisonne") {
-      g.strokeStyle = "rgba(234,202,130,0.85)";
-      g.lineWidth = 2;
-      for (let x = 16; x < W; x += 32) {
-        g.beginPath(); g.arc(x, H * 0.5, 13, 0, TAU); g.stroke();
-        g.fillStyle = "#f2b8bd";
-        g.beginPath(); g.arc(x, H * 0.5, 4.5, 0, TAU); g.fill();
+      g.strokeStyle = "#f2d289";
+      g.lineWidth = 2.2;
+      g.beginPath(); g.arc(cx, cy, R * 0.64, 0, TAU); g.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU;
+        g.fillStyle = i % 2 ? "#f9e3b8" : "#eca1aa";
+        g.beginPath(); g.arc(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42, 6, 0, TAU); g.fill();
+        g.strokeStyle = "#e6be6c"; g.lineWidth = 1.2; g.stroke();
       }
     } else if (kind === "jade" || kind === "quartz") {
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 5; i++) {
+        const a = rand() * TAU;
         g.beginPath();
-        g.moveTo(rand() * W, 0);
-        g.bezierCurveTo(rand() * W, H * 0.33, rand() * W, H * 0.66, rand() * W, H);
-        g.strokeStyle = i % 2 ? "rgba(255,255,255,0.34)" : "rgba(25,40,25,0.2)";
-        g.lineWidth = 4 + rand() * 8;
+        g.moveTo(cx + Math.cos(a) * R * 1.3, cy + Math.sin(a) * R * 1.3);
+        g.bezierCurveTo(cx + (rand() - 0.5) * R * 1.8, cy + (rand() - 0.5) * R * 1.8, cx + (rand() - 0.5) * R * 1.8, cy + (rand() - 0.5) * R * 1.8, cx - Math.cos(a) * R * 1.3, cy - Math.sin(a) * R * 1.3);
+        g.strokeStyle = i % 2 ? "rgba(255,255,255,0.42)" : "rgba(24,44,28,0.24)";
+        g.lineWidth = 3 + rand() * 5;
         g.stroke();
       }
     } else if (kind === "spacer" || kind === "filigree") {
-      g.strokeStyle = "rgba(92,62,18,0.42)";
-      g.lineWidth = 2.5;
-      for (let x = 0; x < W; x += 12) {
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+      g.strokeStyle = "rgba(92,58,14,0.45)";
+      g.lineWidth = 2.4;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath(); g.moveTo(cx + k * 9, cy - R); g.lineTo(cx + k * 9, cy + R); g.stroke();
+      }
+      if (kind === "filigree") {
+        g.strokeStyle = "rgba(255,244,208,0.72)";
+        g.lineWidth = 2;
+        g.setLineDash([4, 4]);
+        g.beginPath(); g.arc(cx, cy, R * 0.68, 0, TAU); g.stroke();
+        g.setLineDash([]);
       }
     }
-    texCanvasCache.set(bead.id, c);
+
+    // 5. Delicate micro-gold caps on left/right holes for artisan beads
+    if (bead.category === "artisan") {
+      [-1, 1].forEach((side) => {
+        const capG = g.createLinearGradient(cx + side * R * 0.72, cy - 12, cx + side * R, cy + 12);
+        capG.addColorStop(0, "#f5dfa4");
+        capG.addColorStop(0.5, "#b3843c");
+        capG.addColorStop(1, "#6b4a1a");
+        g.fillStyle = capG;
+        g.beginPath();
+        g.ellipse(cx + side * R * 0.92, cy, 7.5, 16, 0, 0, TAU);
+        g.fill();
+      });
+    } else {
+      // Subtle silk thread entry shadow
+      [-1, 1].forEach((side) => {
+        g.fillStyle = "rgba(28,18,8,0.32)";
+        g.beginPath();
+        g.ellipse(cx + side * R * 0.95, cy, 3.8, 9, 0, 0, TAU);
+        g.fill();
+      });
+    }
+
+    // 6. Crisp curved studio-window glass specular reflection (gives real luxury polish!)
+    g.save();
+    g.beginPath();
+    g.ellipse(cx - R * 0.34, cy - R * 0.38, R * 0.3, R * 0.16, -0.68, 0, TAU);
+    const spec = g.createRadialGradient(cx - R * 0.36, cy - R * 0.4, 1, cx - R * 0.34, cy - R * 0.38, R * 0.32);
+    spec.addColorStop(0, "rgba(255,255,255,0.96)");
+    spec.addColorStop(0.55, "rgba(255,255,255,0.45)");
+    spec.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = spec;
+    g.fill();
+
+    // Sharp pinpoint catchlight
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    g.beginPath();
+    g.arc(cx - R * 0.42, cy - R * 0.44, R * 0.07, 0, TAU);
+    g.fill();
+
+    // Soft warm rim bounce along bottom edge
+    g.beginPath();
+    g.arc(cx, cy, R * 0.88, 0.2 * Math.PI, 0.48 * Math.PI);
+    g.strokeStyle = "rgba(255,248,232,0.42)";
+    g.lineWidth = 2.6;
+    g.lineCap = "round";
+    g.stroke();
+    g.restore();
+
+    g.restore(); // unclip
+    spriteCache.set(key, c);
     return c;
   }
 
-  /* ── Three.js 3D Stage (with automatic 2D Canvas fallback) ─────────────── */
-  const host = $("[data-canvas-host]");
-  let engine3D = null;
-  let fallback2D = null;
+  /* ── Geometry Helpers (Single Silk Cord & Tilted Bracelet Ring) ────────── */
+  function cordMetrics() {
+    const padX = clamp(stageW * 0.085, 28, 86);
+    const x0 = padX, x1 = stageW - padX;
+    const baseY = stageH * 0.47;
+    const sag = clamp(stageH * 0.09, 18, 42);
+    return { x0, x1, span: Math.max(120, x1 - x0), baseY, sag };
+  }
 
-  function initThreeStage() {
-    if (!window.THREE || !host) return null;
-    try {
-      const THREE = window.THREE;
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      host.innerHTML = "";
-      host.appendChild(renderer.domElement);
+  function pointOnCord(u) {
+    const m = cordMetrics();
+    const t = clamp(u, 0, 1);
+    const x = lerp(m.x0, m.x1, t);
+    const y = m.baseY + 4 * m.sag * t * (1 - t);
+    const dydx = (4 * m.sag * (1 - 2 * t)) / m.span;
+    return { x, y, angle: Math.atan(dydx) };
+  }
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-      camera.position.set(0, 2.8, 7.6);
-      camera.lookAt(0, 0, 0);
+  function beadRadiusPx(mm) {
+    const baseScale = stageW < 520 ? 1.85 : 2.35;
+    const countFactor = strand.length > 18 ? clamp(18 / strand.length, 0.68, 1) : 1;
+    return clamp(mm * baseScale * countFactor, 9, 24);
+  }
 
-      // Three-point jewel lighting
-      const hemi = new THREE.HemisphereLight(0xfff9ee, 0x8b7b66, 1.05);
-      const key = new THREE.DirectionalLight(0xfff5e4, 1.65);
-      key.position.set(4.5, 7.5, 6);
-      const rim = new THREE.PointLight(0xe8c78a, 1.35, 22);
-      rim.position.set(-5, 3, -4);
-      const fill = new THREE.DirectionalLight(0xdbe8f0, 0.55);
-      fill.position.set(-5, -2, 5);
-      scene.add(hemi, key, rim, fill);
+  function computeTargets(gapIndex = null, gapPx = 0) {
+    const m = cordMetrics();
+    const list = strand;
+    const n = list.length;
+    if (!n) return;
 
-      // Soft radial shadow disc underneath bracelet
-      const shCanvas = document.createElement("canvas");
-      shCanvas.width = shCanvas.height = 256;
-      const sg = shCanvas.getContext("2d");
-      const sgrad = sg.createRadialGradient(128, 128, 18, 128, 128, 120);
-      sgrad.addColorStop(0, "rgba(40,28,14,0.22)");
-      sgrad.addColorStop(0.55, "rgba(40,28,14,0.08)");
-      sgrad.addColorStop(1, "rgba(40,28,14,0)");
-      sg.fillStyle = sgrad;
-      sg.fillRect(0, 0, 256, 256);
-      const shadowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(6.8, 6.8),
-        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shCanvas), transparent: true, depthWrite: false })
-      );
-      shadowPlane.rotation.x = -Math.PI / 2;
-      shadowPlane.position.y = -1.2;
-      scene.add(shadowPlane);
+    // 1. Open Silk Cord positions (beads cluster naturally centered along the graceful catenary)
+    const radii = list.map((b) => beadRadiusPx(b.mm));
+    const totalW = radii.reduce((s, r) => s + r * 2 + 1.5, 0) + (gapIndex != null ? gapPx : 0);
+    const fitScale = totalW > m.span - 24 ? (m.span - 24) / totalW : 1;
+    let cursor = m.x0 + (m.span - totalW * fitScale) * 0.5;
 
-      const braceletGroup = new THREE.Group();
-      scene.add(braceletGroup);
+    // 2. Tilted 3D Bracelet Ring positions
+    const rcx = stageW * 0.5;
+    const rcy = stageH * 0.47;
+    const ringR = clamp(Math.min(stageW * 0.34, stageH * 0.34), 76, 152);
+    const tiltCos = 0.72;
+    const arcSpan = TAU - 0.28;
 
-      // Reusable geometries + material cache
-      const geoSphere = new THREE.SphereGeometry(1, 32, 24);
-      const geoSpacer = new THREE.CylinderGeometry(0.95, 0.95, 0.7, 28);
-      geoSpacer.rotateZ(Math.PI / 2);
-      const geoCube = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-      const matCache = new Map();
+    list.forEach((b, i) => {
+      if (gapIndex === i) cursor += gapPx * fitScale;
+      const r = radii[i] * fitScale;
+      const cx = cursor + r;
+      cursor += (r * 2 + 1.5) * fitScale;
+      const u = clamp((cx - m.x0) / m.span, 0.02, 0.98);
+      const cp = pointOnCord(u);
 
-      function materialFor(bead) {
-        if (matCache.has(bead.id)) return matCache.get(bead.id);
-        const kind = bead.kind || "plain";
-        const tex = new THREE.CanvasTexture(beadTextureCanvas(bead));
-        tex.colorSpace = THREE.SRGBColorSpace;
-        let mat;
-        if (kind === "spacer" || kind === "filigree" || kind === "cube" || kind === "charm") {
-          mat = new THREE.MeshPhysicalMaterial({
-            map: tex, color: 0xf0d59c, metalness: 0.84, roughness: 0.24, clearcoat: 0.75
-          });
-        } else if (kind === "pearl") {
-          mat = new THREE.MeshPhysicalMaterial({
-            map: tex, color: 0xfffaf2, metalness: 0.08, roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.08
-          });
-        } else if (kind === "amber" || kind === "quartz") {
-          mat = new THREE.MeshPhysicalMaterial({
-            map: tex, metalness: 0.04, roughness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.9
-          });
-        } else {
-          mat = new THREE.MeshPhysicalMaterial({
-            map: tex, metalness: 0.05, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12
-          });
-        }
-        matCache.set(bead.id, mat);
-        return mat;
-      }
+      const ra = ringSpin - Math.PI / 2 + 0.14 + ((i + 0.5) / n) * arcSpan;
+      const rx = rcx + Math.cos(ra) * ringR;
+      const ry = rcy + Math.sin(ra) * ringR * tiltCos;
+      const rz = Math.sin(ra); // -1 back to +1 front
 
-      // Sculpted antique gold toggle clasp
-      const claspGroup = new THREE.Group();
-      const claspMat = new THREE.MeshPhysicalMaterial({ color: 0xd8b16a, metalness: 0.88, roughness: 0.2, clearcoat: 0.7 });
-      const claspRing = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.052, 14, 28), claspMat);
-      const claspBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.48, 16), claspMat);
-      claspBar.position.x = -0.18;
-      claspGroup.add(claspRing, claspBar);
-      braceletGroup.add(claspGroup);
+      b.tx = lerp(cp.x, rx, ringBlend);
+      b.ty = lerp(cp.y, ry, ringBlend);
+      b.tAngle = lerp(cp.angle, ra + Math.PI / 2, ringBlend);
+      b.rPx = r * lerp(1, 0.88 + (rz + 1) * 0.12, ringBlend);
+      b.z = ringBlend > 0.05 ? rz : i * 0.001;
+    });
+  }
 
-      // Silk cord mesh
-      let cordMesh = null;
-      const cordMat = new THREE.MeshStandardMaterial({ color: cordObj().int, roughness: 0.72, metalness: 0.08 });
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    winW = window.innerWidth;
+    winH = window.innerHeight;
+    stageRect = stageEl.getBoundingClientRect();
+    stageW = Math.max(200, Math.round(stageRect.width));
+    stageH = Math.max(200, Math.round(stageRect.height));
 
-      const beadMeshes = new Map(); // uid -> mesh
-      let rotY = 0.25;
-      let rotX = 0.36;
-      let velY = 0.003;
-      let dragging = false;
-      let lastX = 0, lastY = 0;
+    canvas.width = Math.round(stageW * dpr);
+    canvas.height = Math.round(stageH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const resize = () => {
-        const w = host.clientWidth || 600;
-        const h = host.clientHeight || 420;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.position.z = w < 520 ? 8.6 : 7.4;
-        camera.updateProjectionMatrix();
-      };
-      resize();
-      window.addEventListener("resize", resize);
+    fxCanvas.width = Math.round(winW * dpr);
+    fxCanvas.height = Math.round(winH * dpr);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-      host.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        lastX = e.clientX; lastY = e.clientY;
-        try { host.setPointerCapture(e.pointerId); } catch (_) {}
-      });
-      host.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        rotY += dx * 0.011;
-        rotX = clamp(rotX + dy * 0.008, -0.85, 1.25);
-        velY = dx * 0.004;
-        lastX = e.clientX; lastY = e.clientY;
-      });
-      const stopDrag = () => { dragging = false; };
-      host.addEventListener("pointerup", stopDrag);
-      host.addEventListener("pointercancel", stopDrag);
-
-      function syncMeshes() {
-        const active = new Set(strand.map((n) => n.uid));
-        for (const [uid, mesh] of beadMeshes.entries()) {
-          if (!active.has(uid)) {
-            braceletGroup.remove(mesh);
-            beadMeshes.delete(uid);
-          }
-        }
-        strand.forEach((node) => {
-          const bead = findBead(node.id);
-          if (!bead) return;
-          if (!beadMeshes.has(node.uid)) {
-            const kind = bead.kind || "plain";
-            const geo = kind === "spacer" ? geoSpacer : kind === "cube" ? geoCube : geoSphere;
-            const mesh = new THREE.Mesh(geo, materialFor(bead));
-            mesh.userData.pop = 0.01;
-            braceletGroup.add(mesh);
-            beadMeshes.set(node.uid, mesh);
-          }
-        });
-        cordMat.color.setHex(cordObj().int);
-      }
-
-      function rebuildCord(radius, blend) {
-        if (cordMesh) {
-          braceletGroup.remove(cordMesh);
-          cordMesh.geometry.dispose();
-        }
-        const pts = [];
-        const steps = 64;
-        const cordWidth = 5.4;
-        for (let i = 0; i <= steps; i++) {
-          const u = i / steps;
-          const a = -Math.PI / 2 + u * TAU;
-          const lx = Math.cos(a) * radius;
-          const lz = Math.sin(a) * radius;
-          const cx = (u - 0.5) * cordWidth;
-          const cy = -Math.sin(u * Math.PI) * 0.55;
-          pts.push(new THREE.Vector3(lerp(lx, cx, blend), lerp(0, cy, blend), lerp(lz, 0, blend)));
-        }
-        const curve = new THREE.CatmullRomCurve3(pts, blend < 0.05);
-        const tubeGeo = new THREE.TubeGeometry(curve, 72, 0.045, 10, blend < 0.05);
-        cordMesh = new THREE.Mesh(tubeGeo, cordMat);
-        braceletGroup.add(cordMesh);
-      }
-
-      let lastCordKey = "";
-      function tick() {
-        const targetBlend = viewMode === "cord" ? 1 : 0;
-        modeBlend = lerp(modeBlend, targetBlend, 0.12);
-        if (Math.abs(modeBlend - targetBlend) < 0.002) modeBlend = targetBlend;
-
-        const n = strand.length;
-        const totalMm = strand.reduce((s, b) => s + b.mm, 0);
-        const radius = clamp(1.35 + (totalMm / 160) * 0.65, 1.45, 2.25);
-
-        const cKey = `${radius.toFixed(2)}|${modeBlend.toFixed(2)}|${cordId}`;
-        if (cKey !== lastCordKey) {
-          rebuildCord(radius, modeBlend);
-          lastCordKey = cKey;
-        }
-
-        // Position clasp
-        const claspLoop = new THREE.Vector3(0, 0, -radius);
-        const claspCord = new THREE.Vector3(-2.75, 0, 0);
-        claspGroup.position.lerpVectors(claspLoop, claspCord, modeBlend);
-        claspGroup.visible = true;
-
-        // Position beads smoothly between 3D loop and open silk cord
-        const scaleUnit = 0.031; // 8mm -> radius ~0.248
-        const span = TAU - 0.34;
-        const cordWidth = 4.6;
-        let accMm = 0;
-        const safeTotal = Math.max(1, totalMm);
-
-        strand.forEach((node, idx) => {
-          const mesh = beadMeshes.get(node.uid);
-          if (!mesh) return;
-          const bead = findBead(node.id);
-          const halfMm = node.mm * 0.5;
-          const frac = (accMm + halfMm) / safeTotal;
-          accMm += node.mm;
-
-          const angle = -Math.PI / 2 + 0.17 + frac * span;
-          const lx = Math.cos(angle) * radius;
-          const lz = Math.sin(angle) * radius;
-          const cx = (frac - 0.5) * Math.min(cordWidth, Math.max(1.2, totalMm * 0.026));
-          const cy = -Math.sin(frac * Math.PI) * 0.52;
-
-          mesh.position.set(lerp(lx, cx, modeBlend), lerp(0, cy, modeBlend), lerp(lz, 0, modeBlend));
-          mesh.rotation.y = lerp(-angle + Math.PI / 2, 0, modeBlend);
-
-          const baseR = node.mm * scaleUnit;
-          mesh.userData.pop = lerp(mesh.userData.pop ?? 1, 1, 0.18);
-          const selBoost = node.uid === selectedUid ? 1.18 : 1;
-          const s = baseR * mesh.userData.pop * selBoost;
-          if (bead?.kind === "pearl") mesh.scale.set(s * 1.08, s * 0.92, s);
-          else if (bead?.kind === "charm") mesh.scale.set(s * 0.88, s * 1.15, s * 0.88);
-          else mesh.scale.set(s, s, s);
-        });
-
-        // Rotation choreography
-        if (!dragging) {
-          if (viewMode === "cord") {
-            rotY = lerp(rotY, 0, 0.08);
-            rotX = lerp(rotX, 0.12, 0.08);
-          } else {
-            rotY += velY;
-            velY = lerp(velY, 0.0028, 0.04);
-          }
-        }
-        braceletGroup.rotation.y = rotY;
-        braceletGroup.rotation.x = rotX;
-
-        // Lighting adaptation per surface
-        hemi.intensity = surface === "linen" ? 1.1 : 0.72;
-        key.intensity = surface === "linen" ? 1.55 : 1.95;
-
-        renderer.render(scene, camera);
-        window.requestAnimationFrame(tick);
-      }
-
-      window.requestAnimationFrame(tick);
-
-      return {
-        sync: syncMeshes,
-        resize,
-        capture: () => {
-          renderer.render(scene, camera);
-          return renderer.domElement.toDataURL("image/png");
-        }
-      };
-    } catch (_) {
-      return null;
+  /* ── Drawing ───────────────────────────────────────────────────────────── */
+  function burst(x, y, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU + Math.random() * 0.5;
+      const spd = 1.2 + Math.random() * 2.6;
+      sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.7, r: 1.5 + Math.random() * 2, life: 1, col: i % 2 ? "#d4b073" : "#fffaf0" });
     }
   }
 
-  /* ── Crisp 2D Canvas Fallback (if WebGL is unavailable) ────────────────── */
-  function initFallback2D() {
-    const canvas = document.createElement("canvas");
-    host.innerHTML = "";
-    host.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-    let rot = 0;
+  function drawBeadOn(g, id, x, y, r, angle = 0, scale = 1, alpha = 1, lift = 2) {
+    const sp = getBeadSprite(id);
+    const drawR = r * scale;
+    const spriteSize = drawR * (112 / 44);
+    g.save();
+    g.globalAlpha = alpha;
+    // Soft grounded shadow on warm linen
+    g.fillStyle = `rgba(52, 36, 16, ${clamp(0.22 - lift * 0.004, 0.08, 0.24)})`;
+    g.beginPath();
+    g.ellipse(x + lift * 0.35, y + drawR * 0.72 + lift * 0.75, drawR * (0.94 + lift * 0.008), drawR * 0.44, 0, 0, TAU);
+    g.fill();
 
-    function draw() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = host.clientWidth || 600;
-      const h = host.clientHeight || 380;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+    g.translate(x, y);
+    g.rotate(angle);
+    g.drawImage(sp, -spriteSize / 2, -spriteSize / 2, spriteSize, spriteSize);
+    g.restore();
+  }
 
-      const cx = w / 2, cy = h / 2;
-      const R = Math.min(w, h) * 0.34;
+  function drawStage() {
+    ctx.clearRect(0, 0, stageW, stageH);
+
+    // Subtle soft oval felt table shadow in center
+    const felt = ctx.createRadialGradient(stageW * 0.5, stageH * 0.52, 20, stageW * 0.5, stageH * 0.52, Math.min(stageW * 0.46, stageH * 0.65));
+    felt.addColorStop(0, "rgba(210, 190, 158, 0.28)");
+    felt.addColorStop(0.65, "rgba(210, 190, 158, 0.08)");
+    felt.addColorStop(1, "rgba(210, 190, 158, 0)");
+    ctx.fillStyle = felt;
+    ctx.fillRect(0, 0, stageW, stageH);
+
+    const c = cordObj();
+    const m = cordMetrics();
+
+    // Draw Open Silk Cord (fades cleanly as ringBlend -> 1)
+    if (ringBlend < 0.98) {
+      ctx.save();
+      ctx.globalAlpha = 1 - ringBlend;
+      // Cord shadow
       ctx.beginPath();
-      if (viewMode === "cord") {
-        ctx.moveTo(w * 0.12, cy);
-        ctx.quadraticCurveTo(cx, cy + 44, w * 0.88, cy);
-      } else {
-        ctx.arc(cx, cy, R, 0, TAU);
-      }
-      ctx.strokeStyle = cordObj().hex;
-      ctx.lineWidth = 3.5;
+      ctx.moveTo(m.x0, m.baseY + 13);
+      ctx.quadraticCurveTo(stageW * 0.5, m.baseY + m.sag * 2 + 13, m.x1, m.baseY + 13);
+      ctx.strokeStyle = "rgba(65, 48, 25, 0.14)";
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = "round";
       ctx.stroke();
 
-      rot += 0.004;
-      strand.forEach((node, i) => {
-        const bead = findBead(node.id);
-        const frac = (i + 0.5) / Math.max(1, strand.length);
-        let x, y;
-        if (viewMode === "cord") {
-          x = lerp(w * 0.16, w * 0.84, frac);
-          y = cy + Math.sin(frac * Math.PI) * 22;
-        } else {
-          const a = -Math.PI / 2 + rot + frac * TAU;
-          x = cx + Math.cos(a) * R;
-          y = cy + Math.sin(a) * R;
-        }
-        const r = clamp(node.mm * 1.85, 8, 22);
-        const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.35, r * 0.1, x, y, r);
-        grad.addColorStop(0, mixHex(bead?.swatch || "#ccc", "#ffffff", 0.5));
-        grad.addColorStop(0.6, bead?.swatch || "#ccc");
-        grad.addColorStop(1, mixHex(bead?.swatch || "#ccc", "#000000", 0.32));
-        ctx.fillStyle = grad;
+      // Braided silk body
+      ctx.beginPath();
+      ctx.moveTo(m.x0, m.baseY);
+      ctx.quadraticCurveTo(stageW * 0.5, m.baseY + m.sag * 2, m.x1, m.baseY);
+      ctx.strokeStyle = c.dark;
+      ctx.lineWidth = 4.6;
+      ctx.stroke();
+      ctx.strokeStyle = c.base;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = c.light;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Left gold stopper pin + Right gold threading needle
+      const drawGoldCap = (gx, gy, r) => {
+        const pg = ctx.createRadialGradient(gx - 2, gy - 2, 1, gx, gy, r);
+        pg.addColorStop(0, "#fff2cc"); pg.addColorStop(0.55, "#c5984b"); pg.addColorStop(1, "#6c4c1c");
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(gx, gy, r, 0, TAU); ctx.fill();
+      };
+      drawGoldCap(m.x0, m.baseY, 6.2);
+      // Fine brass needle on right end
+      ctx.strokeStyle = "#b88a42";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(m.x1, m.baseY); ctx.lineTo(m.x1 + 20, m.baseY - 4); ctx.stroke();
+      drawGoldCap(m.x1, m.baseY, 5.2);
+      ctx.restore();
+    }
+
+    // Draw Tilted Bracelet Ring + Gold Clasp (fades in as ringBlend -> 1)
+    if (ringBlend > 0.02) {
+      const rcx = stageW * 0.5, rcy = stageH * 0.47;
+      const ringR = clamp(Math.min(stageW * 0.34, stageH * 0.34), 76, 152);
+      const tiltCos = 0.72;
+      ctx.save();
+      ctx.globalAlpha = ringBlend;
+      // Ring shadow
+      ctx.beginPath();
+      ctx.ellipse(rcx, rcy + 22, ringR * 1.03, ringR * tiltCos * 0.96, 0, 0, TAU);
+      ctx.strokeStyle = "rgba(55, 38, 18, 0.12)";
+      ctx.lineWidth = 12;
+      ctx.stroke();
+      // Silk ring
+      ctx.beginPath();
+      ctx.ellipse(rcx, rcy, ringR, ringR * tiltCos, 0, 0, TAU);
+      ctx.strokeStyle = c.dark;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = c.base;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Gold T-bar clasp
+      const ca = ringSpin - Math.PI / 2;
+      const cx = rcx + Math.cos(ca) * ringR;
+      const cy = rcy + Math.sin(ca) * ringR * tiltCos;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.atan2(Math.cos(ca) * tiltCos, -Math.sin(ca)));
+      const cg = ctx.createLinearGradient(-10, -5, 10, 5);
+      cg.addColorStop(0, "#fff2cc"); cg.addColorStop(0.5, "#c5984b"); cg.addColorStop(1, "#6c4c1c");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.roundRect(-10, -4.5, 20, 9, 4.5); ctx.fill();
+      ctx.strokeStyle = "#faf6ee"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // Insertion halo when dragging a bead close to the cord
+    if (drag && drag.mode === "tray" && drag.snapIndex != null && viewMode === "cord") {
+      const m2 = cordMetrics();
+      const sx = clamp(drag.x - stageRect.left, m2.x0, m2.x1);
+      const sp = pointOnCord((sx - m2.x0) / m2.span);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 20, 0, TAU);
+      ctx.strokeStyle = "rgba(169, 133, 82, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw beads depth-sorted (back-to-front in ring mode)
+    const drawOrder = strand.slice().sort((a, b) => (a.z || 0) - (b.z || 0));
+    const t = now();
+    for (const b of drawOrder) {
+      if (drag && drag.mode === "cord" && drag.node === b && drag.pulledOff) continue;
+      const age = clamp((t - b.born) / 360, 0, 1);
+      const pop = age < 1 ? easeOutBack(age) : 1;
+      const isHeld = drag && drag.mode === "cord" && drag.node === b;
+      const sc = isHeld ? 1.15 : pop;
+      drawBeadOn(ctx, b.id, b.x, b.y, b.rPx || 16, b.tAngle || 0, sc, 1, isHeld ? 16 : 2);
+
+      if (b.uid === selectedUid) {
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, TAU);
-        ctx.fill();
-      });
-      window.requestAnimationFrame(draw);
+        ctx.arc(b.x, b.y, (b.rPx || 16) * sc + 5, 0, TAU);
+        ctx.strokeStyle = "#a98552";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
-    window.requestAnimationFrame(draw);
-    return {
-      sync: () => {},
-      capture: () => canvas.toDataURL("image/png")
-    };
+
+    // Falling beads
+    for (const f of falling) {
+      drawBeadOn(ctx, f.id, f.x, f.y, f.r, f.rot, 1, clamp(f.alpha, 0, 1), 8);
+    }
   }
 
-  /* ── History & Strand Mutations ────────────────────────────────────────── */
-  function pushUndo(prev) {
-    undoStack.push(prev);
+  function drawFx() {
+    fctx.clearRect(0, 0, winW, winH);
+    const t = now();
+
+    // Parabolic flying beads (tray -> cord needle or snap-back to tray)
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i];
+      const u = clamp((t - f.t0) / f.dur, 0, 1);
+      const e = easeOutCubic(u);
+      const mx = (f.x0 + f.x1) * 0.5;
+      const my = Math.min(f.y0, f.y1) - 82;
+      const x = (1 - e) * (1 - e) * f.x0 + 2 * (1 - e) * e * mx + e * e * f.x1;
+      const y = (1 - e) * (1 - e) * f.y0 + 2 * (1 - e) * e * my + e * e * f.y1;
+      const lift = Math.sin(u * Math.PI) * 28;
+      drawBeadOn(fctx, f.id, x, y, beadRadiusPx(f.mm), e * 0.8, 0.92 + Math.sin(u * Math.PI) * 0.22, 1, lift);
+      if (u >= 1) {
+        flights.splice(i, 1);
+        f.onDone?.();
+      }
+    }
+
+    // Golden snap ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const u = clamp((t - rp.t0) / 500, 0, 1);
+      fctx.save();
+      fctx.beginPath();
+      fctx.arc(rp.x, rp.y, rp.r * (1 + u * 1.6), 0, TAU);
+      fctx.strokeStyle = `rgba(169, 133, 82, ${(1 - u) * 0.8})`;
+      fctx.lineWidth = 2 * (1 - u) + 0.5;
+      fctx.stroke();
+      fctx.restore();
+      if (u >= 1) ripples.splice(i, 1);
+    }
+
+    // Golden sparkles
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.life -= 0.032;
+      fctx.save();
+      fctx.globalAlpha = clamp(s.life, 0, 1);
+      fctx.fillStyle = s.col;
+      fctx.beginPath(); fctx.arc(s.x, s.y, s.r, 0, TAU); fctx.fill();
+      fctx.restore();
+      if (s.life <= 0) sparks.splice(i, 1);
+    }
+
+    // Active dragged bead floating cleanly above the whole UI
+    if (drag && (drag.mode === "tray" || (drag.mode === "cord" && drag.pulledOff))) {
+      drag.gx = lerp(drag.gx, drag.x, 0.45);
+      drag.gy = lerp(drag.gy, drag.y, 0.45);
+      const r = beadRadiusPx(drag.mm);
+      drawBeadOn(fctx, drag.id, drag.gx, drag.gy, r, 0, drag.snapIndex != null ? 1.08 : 1.18, 1, 22);
+    }
+  }
+
+  function tick() {
+    const targetBlend = viewMode === "ring" ? 1 : 0;
+    ringBlend = lerp(ringBlend, targetBlend, 0.12);
+    if (Math.abs(ringBlend - targetBlend) < 0.002) ringBlend = targetBlend;
+
+    if (viewMode === "ring" && (!drag || drag.mode !== "spin")) {
+      ringSpin += ringVel;
+      ringVel = lerp(ringVel, 0.0028, 0.04);
+    }
+
+    const gapIdx = drag && drag.mode === "tray" && drag.snapIndex != null ? drag.snapIndex : null;
+    computeTargets(gapIdx, gapIdx != null ? beadRadiusPx(drag.mm) * 2.2 : 0);
+
+    for (const b of strand) {
+      if (drag && drag.mode === "cord" && drag.node === b && !drag.pulledOff) {
+        b.x = lerp(b.x, drag.localX, 0.5);
+        b.y = lerp(b.y, drag.localY, 0.5);
+      } else {
+        b.x = lerp(b.x, b.tx, 0.22);
+        b.y = lerp(b.y, b.ty, 0.22);
+      }
+    }
+
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const f = falling[i];
+      f.vy += 0.6; f.x += f.vx; f.y += f.vy; f.rot += f.vr; f.alpha -= 0.032;
+      if (f.alpha <= 0 || f.y > stageH + 80) falling.splice(i, 1);
+    }
+
+    drawStage();
+    drawFx();
+    window.requestAnimationFrame(tick);
+  }
+
+  /* ── Strand Actions & Zero-Lag UI Sync ─────────────────────────────────── */
+  function pushUndo() {
+    undoStack.push(strand.map((b) => ({ id: b.id, mm: b.mm })));
     if (undoStack.length > MAX_UNDO) undoStack.shift();
-    redoStack = [];
-  }
-
-  function addBeadAt(id, index = strand.length, mmOverride = null) {
-    if (strand.length >= MAX_BEADS) {
-      say("Your silk cord is full. Remove a bead to make room.");
-      return;
-    }
-    const prev = snapshotStrand();
-    const node = makeNode(id, mmOverride);
-    const insertAt = clamp(index, 0, strand.length);
-    strand.splice(insertAt, 0, node);
-
-    // Mirror symmetry mode adds matching twin on the opposite end
-    if (mirrorOn && strand.length < MAX_BEADS) {
-      const twin = makeNode(id, node.mm);
-      const mirrorIdx = strand.length - insertAt;
-      strand.splice(clamp(mirrorIdx, 0, strand.length), 0, twin);
-    }
-
-    pushUndo(prev);
-    playChime(1520 + Math.random() * 480, 0.08, 0.055);
-    refreshAll(node.uid);
-    const bead = findBead(id);
-    say(mirrorOn ? `Added mirrored pair of ${bead?.name || "beads"}.` : `Added ${bead?.name || "bead"} (${node.mm} mm).`);
-  }
-
-  function removeByUid(uid) {
-    const idx = strand.findIndex((b) => b.uid === uid);
-    if (idx < 0) return;
-    const prev = snapshotStrand();
-    const removed = strand.splice(idx, 1)[0];
-    if (mirrorOn && strand.length > 0) {
-      const mirrorIdx = strand.length - 1 - Math.min(idx, strand.length - 1);
-      if (strand[mirrorIdx]?.id === removed.id) strand.splice(mirrorIdx, 1);
-    }
-    if (selectedUid === uid) closeInspector();
-    pushUndo(prev);
-    playChime(920, 0.07, 0.045);
-    refreshAll();
-    say(`Removed ${findBead(removed.id)?.name || "bead"}.`);
-  }
-
-  function loadRecipeSequence(seq, title, note) {
-    const prev = snapshotStrand();
-    strand = seq.filter((id) => findBead(id)).slice(0, MAX_BEADS).map((id) => {
-      const def = findBead(id);
-      return makeNode(id, def.diameterMm || 8);
-    });
-    closeInspector();
-    if (title) $("[data-design-name]").value = title;
-    pushUndo(prev);
-    playChime(1320, 0.14, 0.05);
-    playChime(1760, 0.14, 0.045, 0.08);
-    refreshAll();
-    if (note) say(note);
-  }
-
-  function inspireArrangement() {
-    const palettes = [
-      { name: "Emerald Mist", base: ["green-leaf", "olive-window", "cream-day"], focal: ["art-jade-rose", "art-jade-vein"], accent: "acc-gold-spacer" },
-      { name: "Freyja Morning", base: ["blush-petal", "apricot-dawn", "pearl-cream"], focal: ["art-opal-tear", "acc-baroque"], accent: "acc-filigree" },
-      { name: "Nordic Amber", base: ["honey-note", "warm-sand", "apricot-hour"], focal: ["art-amber-foil", "art-tiger-eye"], accent: "acc-brass-cube" },
-      { name: "Fjord Twilight", base: ["rain-soft", "slate-twilight", "lavender-dusk", "pearl-cream"], focal: ["art-cloisonne", "acc-baroque"], accent: "acc-gold-spacer" }
-    ];
-    const pick = palettes[Math.floor(Math.random() * palettes.length)];
-    const half = [];
-    for (let i = 0; i < 7; i++) {
-      if (i === 2 || i === 5) half.push(pick.accent);
-      else if (i === 3) half.push(pick.focal[0]);
-      else half.push(pick.base[i % pick.base.length]);
-    }
-    const center = pick.focal[pick.focal.length - 1];
-    const full = [...half, center, ...half.slice().reverse()];
-    loadRecipeSequence(full, pick.name, `Inspired arrangement “${pick.name}” threaded onto your cord.`);
-  }
-
-  /* ── Length & Design Object ────────────────────────────────────────────── */
-  function totalLengthMm() {
-    return strand.reduce((sum, n) => sum + (Number(n.mm) || 8), 0);
-  }
-  function formatCm(mm) {
-    return `≈ ${(mm / 10).toFixed(1)} cm`;
-  }
-
-  function captureThumbnailCard(forDownload = false) {
-    const size = forDownload ? 900 : 280;
-    const c = document.createElement("canvas");
-    c.width = c.height = size;
-    const g = c.getContext("2d");
-
-    const bg = g.createRadialGradient(size * 0.5, size * 0.44, size * 0.05, size * 0.5, size * 0.5, size * 0.72);
-    bg.addColorStop(0, "#fcf8f0");
-    bg.addColorStop(1, "#e8dcc8");
-    g.fillStyle = bg;
-    g.fillRect(0, 0, size, size);
-
-    if (forDownload) {
-      g.strokeStyle = "rgba(169,133,82,0.45)";
-      g.lineWidth = 2;
-      g.strokeRect(28, 28, size - 56, size - 56);
-    }
-
-    const cx = size / 2;
-    const cy = forDownload ? size * 0.45 : size * 0.5;
-    const R = size * (forDownload ? 0.27 : 0.31);
-
-    g.beginPath();
-    g.arc(cx, cy, R, 0, TAU);
-    g.strokeStyle = cordObj().hex;
-    g.lineWidth = forDownload ? 5 : 2.5;
-    g.stroke();
-
-    const n = strand.length || 1;
-    const baseBeadR = clamp((TAU * R) / Math.max(n * 2.15, 15), forDownload ? 18 : 7, forDownload ? 42 : 16);
-
-    strand.forEach((node, i) => {
-      const bead = findBead(node.id);
-      const a = -Math.PI / 2 + ((i + 0.5) / n) * TAU;
-      const bx = cx + Math.cos(a) * R;
-      const by = cy + Math.sin(a) * R;
-      const br = baseBeadR * (node.mm / 8);
-      g.save();
-      g.fillStyle = "rgba(50,35,16,0.2)";
-      g.beginPath(); g.arc(bx + 2, by + 5, br, 0, TAU); g.fill();
-      const grad = g.createRadialGradient(bx - br * 0.34, by - br * 0.36, br * 0.08, bx, by, br);
-      grad.addColorStop(0, mixHex(bead?.swatch || "#ccc", "#ffffff", 0.55));
-      grad.addColorStop(0.55, bead?.swatch || "#ccc");
-      grad.addColorStop(1, mixHex(bead?.swatch || "#ccc", "#000000", 0.35));
-      g.fillStyle = grad;
-      g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill();
-      g.restore();
-    });
-
-    if (forDownload) {
-      const title = $("[data-design-name]").value.trim() || "Bespoke Studio Strand";
-      g.fillStyle = "#24251e";
-      g.textAlign = "center";
-      g.font = "italic 40px Georgia, serif";
-      g.fillText(title, cx, size - 115);
-      g.fillStyle = "#766f62";
-      g.font = "16px 'Segoe UI', sans-serif";
-      g.fillText(`${strand.length} beads  ·  ${formatCm(totalLengthMm())}  ·  Aurelia Atelier`, cx, size - 74);
-    }
-
-    try { return c.toDataURL(forDownload ? "image/png" : "image/jpeg", 0.86); } catch (_) { return "assets/img/mirror-trio.jpg"; }
-  }
-
-  function makeDesign() {
-    const counts = new Map();
-    strand.forEach((n) => counts.set(n.id, (counts.get(n.id) || 0) + 1));
-    const lineItems = Array.from(counts.entries()).map(([id, quantity]) => ({
-      id, name: findBead(id)?.name || id, quantity
-    }));
-    const mm = totalLengthMm();
-    return {
-      name: $("[data-design-name]").value.trim() || "Bespoke Studio Strand",
-      sequence: strand.map((n) => {
-        const b = findBead(n.id);
-        return {
-          id: n.id,
-          name: b?.name || n.id,
-          material: b?.material || "Studio bead",
-          color: b?.color || "",
-          diameterMm: n.mm,
-          swatch: b?.swatch || "#ccc"
-        };
-      }),
-      lineItems,
-      wristSizeCm: wristCm,
-      estimatedLengthMm: Math.round(mm),
-      priceTotal: null,
-      cordId,
-      madeToOrder: true,
-      image: captureThumbnailCard(false),
-      savedAt: new Date().toISOString()
-    };
-  }
-
-  /* ── UI Rendering ──────────────────────────────────────────────────────── */
-  const slotsEl = $("[data-cord-slots]");
-  const trayEl = $("[data-bead-tray]");
-  const inspector = $("[data-inspector]");
-
-  function renderCordSwatches() {
-    const mount = $("[data-cords]");
-    mount.innerHTML = CORDS.map((c) => `
-      <button class="at-cord-sw" type="button" role="radio" data-cord="${c.id}" aria-checked="${cordId === c.id}" title="${c.name}" aria-label="${c.name}" style="--c:${c.hex}"></button>
-    `).join("");
-    $("[data-cord-line]").style.setProperty("--cord-color", cordObj().hex);
-  }
-
-  function renderRecipes() {
-    const mount = $("[data-recipes]");
-    mount.innerHTML = RECIPES.map((r) => `
-      <button class="at-preset-chip" type="button" data-recipe="${escape(r.id)}" title="${escape(r.note)}">${escape(r.name)}</button>
-    `).join("");
-  }
-
-  function renderFilters() {
-    const cats = [
-      { id: "all", label: `All (${BEADS.length})` },
-      { id: "plain", label: "Plain (16)" },
-      { id: "artisan", label: "Artisan (7)" },
-      { id: "accent", label: "Metal & Pearl (5)" }
-    ];
-    $("[data-cat-filters]").innerHTML = cats.map((c) => `
-      <button class="at-chip" type="button" role="tab" data-cat-filter="${c.id}" aria-pressed="${catFilter === c.id}">${c.label}</button>
-    `).join("");
-
-    const pool = catFilter === "all" ? BEADS : BEADS.filter((b) => b.category === catFilter);
-    const shades = ["all", ...new Set(pool.map((b) => b.color))];
-    if (!shades.includes(shadeFilter)) shadeFilter = "all";
-    $("[data-shade-filters]").innerHTML = shades.map((s) => `
-      <button class="at-chip" type="button" data-shade-filter="${escape(s)}" aria-pressed="${shadeFilter === s}">${s === "all" ? "All shades" : escape(s)}</button>
-    `).join("");
-  }
-
-  function beadSphereHtml(bead, pxSize) {
-    const kindCls = bead.kind ? ` at-sphere--${bead.kind}` : "";
-    return `<span class="at-sphere${kindCls}" style="--c:${bead.swatch};--sz:${pxSize}px"></span>`;
-  }
-
-  function renderTray() {
-    const counts = new Map();
-    strand.forEach((n) => counts.set(n.id, (counts.get(n.id) || 0) + 1));
-    const list = BEADS.filter((b) =>
-      (catFilter === "all" || b.category === catFilter) &&
-      (shadeFilter === "all" || b.color === shadeFilter)
-    );
-    trayEl.innerHTML = list.map((b) => {
-      const c = counts.get(b.id) || 0;
-      return `
-        <button class="at-bead-card" type="button" role="listitem" data-bead-id="${b.id}" title="${escape(b.name)} · ${escape(b.material)}">
-          ${beadSphereHtml(b, 32)}
-          <span class="at-bead-name">${escape(b.name)}</span>
-          ${c ? `<span class="at-bead-used">${c}</span>` : ""}
-        </button>`;
-    }).join("");
-  }
-
-  function renderCordSlots(animateUid = null) {
-    slotsEl.innerHTML = strand.map((n, idx) => {
-      const b = findBead(n.id);
-      if (!b) return "";
-      const px = clamp(Math.round(n.mm * 3.5), 22, 40);
-      return `
-        <button class="at-slot-bead${n.uid === selectedUid ? " is-selected" : ""}" type="button" role="listitem" data-uid="${n.uid}" data-bead-id="${n.id}" title="${escape(b.name)} (${n.mm} mm) · #${idx + 1} · click to edit">
-          ${beadSphereHtml(b, px)}
-        </button>`;
-    }).join("");
-
-    if (animateUid && window.gsap) {
-      const el = slotsEl.querySelector(`[data-uid="${animateUid}"]`);
-      if (el) window.gsap.fromTo(el, { scale: 0.35, y: -12 }, { scale: 1, y: 0, duration: 0.42, ease: "back.out(2)" });
-    }
-  }
-
-  function openInspector(uid) {
-    const node = strand.find((n) => n.uid === uid);
-    if (!node) { closeInspector(); return; }
-    const bead = findBead(node.id);
-    selectedUid = uid;
-    $("[data-insp-name]").textContent = bead?.name || "Bead";
-    $("[data-insp-mat]").textContent = `${bead?.material || "Studio bead"} · #${strand.indexOf(node) + 1}`;
-    $$("[data-insp-size]").forEach((btn) => btn.classList.toggle("is-active", Number(btn.dataset.inspSize) === node.mm));
-    inspector.hidden = false;
-    renderCordSlots();
-  }
-
-  function closeInspector() {
-    selectedUid = null;
-    if (inspector) inspector.hidden = true;
-    renderCordSlots();
-  }
-
-  function renderSaved() {
-    $("[data-saved-count]").textContent = String(saved.length);
-    const mount = $("[data-saved-list]");
-    mount.innerHTML = saved.length ? saved.map((d) => `
-      <div class="at-saved-row">
-        <img src="${d.image || "assets/img/mirror-trio.jpg"}" alt="" width="54" height="54">
-        <div>
-          <strong>${escape(d.name)}</strong>
-          <small>${(d.sequence || []).length} beads · ${d.estimatedLengthMm ? formatCm(d.estimatedLengthMm) : `${d.wristSizeCm || 16} cm`} · Price on request</small>
-        </div>
-        <button type="button" data-load-saved="${d.id}">Load</button>
-        <button type="button" data-del-saved="${d.id}" aria-label="Remove">×</button>
-      </div>`).join("") : `<p class="at-fit-note">No saved strands on this device yet.</p>`;
   }
 
   function say(msg) {
     const el = $("[data-status]");
-    if (el) el.textContent = msg;
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("is-show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.remove("is-show"), 2000);
   }
 
-  function refreshAll(animateUid = null, skipDraft = false) {
-    const count = strand.length;
-    const mm = totalLengthMm();
-    const targetMm = wristCm * 10;
-    const maxScaleMm = 220;
+  function totalMm() { return strand.reduce((s, b) => s + (b.mm || 8), 0); }
 
-    $("[data-stage-empty]").classList.toggle("is-hidden", count > 0);
-    $("[data-bead-count]").textContent = String(count);
-    $("[data-length-cm]").textContent = formatCm(mm);
-    $("[data-length-label]").textContent = formatCm(mm);
-
-    const fill = $("[data-meter-fill]");
-    fill.style.width = `${clamp((mm / maxScaleMm) * 100, 0, 100).toFixed(1)}%`;
-    fill.classList.toggle("is-over", mm > targetMm + 10);
-    $("[data-meter-mark]").style.left = `${clamp((targetMm / maxScaleMm) * 100, 12, 92).toFixed(1)}%`;
-
-    const fit = $("[data-fit-message]");
-    if (!count) fit.textContent = "Drag beads onto the silk cord or tap a Norse preset.";
-    else {
-      const diff = targetMm - mm;
-      if (diff > 10) fit.textContent = `About ${(diff / 10).toFixed(1)} cm shorter than a ${wristCm} cm wrist — room for more beads.`;
-      else if (diff < -10) fit.textContent = `About ${(Math.abs(diff) / 10).toFixed(1)} cm longer than a ${wristCm} cm wrist (relaxed drape).`;
-      else fit.textContent = `Fits a ${wristCm} cm wrist beautifully — ready to save or add to your edit.`;
-    }
-
+  function syncUI(skipDraft = false) {
+    const n = strand.length;
+    const mm = totalMm();
+    $("[data-empty]").classList.toggle("is-hidden", n > 0);
+    $("[data-bead-count]").textContent = String(n);
+    $("[data-length-cm]").textContent = `≈ ${(mm / 10).toFixed(1)} cm`;
     $("[data-undo]").disabled = undoStack.length === 0;
-    $("[data-redo]").disabled = redoStack.length === 0;
-    $("[data-reverse]").disabled = count < 2;
-    $("[data-clear]").disabled = count === 0;
-    $("[data-export-png]").disabled = count === 0;
-    $("[data-save-design]").disabled = count === 0;
-    $("[data-add-design]").disabled = count === 0;
+    $("[data-clear]").disabled = n === 0;
+    $("[data-add-design]").disabled = n === 0;
 
-    renderCordSlots(animateUid);
-    renderTray();
-    if (engine3D) engine3D.sync();
-    if (fallback2D) fallback2D.sync();
+    // Update qty badges in-place WITHOUT rebuilding tray DOM (0ms lag!)
+    const counts = new Map();
+    strand.forEach((b) => counts.set(b.id, (counts.get(b.id) || 0) + 1));
+    $$("[data-bead-btn]", railEl).forEach((btn) => {
+      const q = counts.get(btn.dataset.beadBtn) || 0;
+      const badge = btn.querySelector("[data-qty]");
+      if (badge) {
+        badge.textContent = String(q);
+        badge.hidden = q === 0;
+      }
+    });
 
     if (!skipDraft) {
       writeJson(KEYS.draft, {
         name: $("[data-design-name]").value.trim(),
         wristCm,
         cordId,
-        nodes: snapshotStrand()
+        nodes: strand.map((b) => ({ id: b.id, mm: b.mm }))
       });
     }
   }
 
-  /* ── SortableJS Drag-and-Drop Wiring ───────────────────────────────────── */
-  function initSortable() {
-    if (!window.Sortable) return;
+  function insertBead(id, index = strand.length, mm = null, landX = null, landY = null) {
+    if (strand.length >= MAX_BEADS) { say("Your silk cord is full."); return; }
+    pushUndo();
+    const def = findBead(id);
+    const node = makeNode(id, mm || def?.diameterMm || 8, landX, landY);
+    const at = clamp(index, 0, strand.length);
+    strand.splice(at, 0, node);
 
-    window.Sortable.create(trayEl, {
-      group: { name: "aurelia-beads", pull: "clone", put: false },
-      sort: false,
-      animation: 180,
-      delayOnTouchOnly: true,
-      delay: 90,
-      touchStartThreshold: 6
-    });
+    if (mirrorOn && strand.length < MAX_BEADS) {
+      const twin = makeNode(id, node.mm, stageW - (landX ?? stageW * 0.5), landY);
+      strand.splice(clamp(strand.length - at, 0, strand.length), 0, twin);
+    }
 
-    window.Sortable.create(slotsEl, {
-      group: { name: "aurelia-beads", pull: false, put: true },
-      animation: 220,
-      ghostClass: "sortable-ghost",
-      chosenClass: "sortable-chosen",
-      delayOnTouchOnly: true,
-      delay: 75,
-      touchStartThreshold: 6,
-      onAdd(evt) {
-        const beadId = evt.item.dataset.beadId;
-        const insertIdx = evt.newIndex;
-        evt.item.remove(); // Replace Sortable clone with real managed bead slot
-        if (beadId) addBeadAt(beadId, insertIdx);
-      },
-      onUpdate(evt) {
-        if (evt.oldIndex === evt.newIndex) return;
-        const prev = snapshotStrand();
-        const [moved] = strand.splice(evt.oldIndex, 1);
-        strand.splice(evt.newIndex, 0, moved);
-        pushUndo(prev);
-        playChime(1400, 0.06, 0.045);
-        refreshAll();
-      }
+    computeTargets();
+    const fxX = stageRect.left + node.tx;
+    const fxY = stageRect.top + node.ty;
+    ripples.push({ x: fxX, y: fxY, r: beadRadiusPx(node.mm), t0: now() });
+    burst(fxX, fxY, 8);
+    syncUI();
+  }
+
+  function flyAddFromButton(id, btnEl) {
+    if (strand.length >= MAX_BEADS) { say("Your silk cord is full."); return; }
+    if (viewMode === "ring") setMode("cord");
+    const def = findBead(id);
+    const mm = def?.diameterMm || 8;
+    const rect = btnEl.getBoundingClientRect();
+    const m = cordMetrics();
+    const endP = pointOnCord(0.92);
+    flights.push({
+      id, mm,
+      x0: rect.left + rect.width / 2,
+      y0: rect.top + rect.height / 2,
+      x1: stageRect.left + endP.x,
+      y1: stageRect.top + endP.y,
+      t0: now(),
+      dur: 340,
+      onDone: () => insertBead(id, strand.length, mm, endP.x, endP.y)
     });
   }
 
-  /* ── Event Listeners ───────────────────────────────────────────────────── */
-  document.addEventListener("click", (e) => {
-    const trayCard = e.target.closest("[data-bead-tray] [data-bead-id]");
-    if (trayCard) {
-      addBeadAt(trayCard.dataset.beadId, strand.length);
+  function setMode(mode) {
+    viewMode = mode;
+    $$("[data-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+    closePop();
+  }
+
+  function openPop(node) {
+    selectedUid = node.uid;
+    const b = findBead(node.id);
+    $("[data-pop-name]").textContent = b?.name || "Bead";
+    $$("[data-pop-size]").forEach((btn) => btn.classList.toggle("is-active", Number(btn.dataset.popSize) === node.mm));
+    popEl.hidden = false;
+    popEl.style.left = `${clamp(node.x, 128, Math.max(130, stageW - 128))}px`;
+    popEl.style.top = `${clamp(node.y - (node.rPx || 16), 72, Math.max(80, stageH - 70))}px`;
+  }
+  function closePop() {
+    selectedUid = null;
+    popEl.hidden = true;
+  }
+
+  /* ── Build Tray & Cord Swatches (once per filter change, NEVER on add!) ── */
+  function renderTray() {
+    const list = catFilter === "all" ? BEADS : BEADS.filter((b) => b.category === catFilter);
+    railEl.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    list.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "st-bead-btn";
+      btn.setAttribute("role", "listitem");
+      btn.dataset.beadBtn = b.id;
+      btn.title = `${b.name} · ${b.material}`;
+
+      const thumb = document.createElement("canvas");
+      thumb.width = thumb.height = Math.round(44 * dpr);
+      const tg = thumb.getContext("2d");
+      tg.scale(dpr, dpr);
+      tg.drawImage(getBeadSprite(b.id), 0, 0, 44, 44);
+
+      const label = document.createElement("span");
+      label.className = "st-bead-label";
+      label.textContent = b.name;
+
+      const qty = document.createElement("span");
+      qty.className = "st-bead-qty";
+      qty.dataset.qty = "";
+      qty.hidden = true;
+
+      btn.append(thumb, label, qty);
+      frag.appendChild(btn);
+    });
+    railEl.appendChild(frag);
+    syncUI(true);
+  }
+
+  function renderCords() {
+    $("[data-cords]").innerHTML = CORDS.map((c) => `
+      <button class="st-cord-dot" type="button" role="radio" data-cord="${c.id}" aria-checked="${cordId === c.id}" title="${c.name}" aria-label="${c.name}" style="--c:${c.base}"></button>
+    `).join("");
+  }
+
+  /* ── Smooth Pointer Interactions (Mouse + Touch Ergonomics) ────────────── */
+  function hitBeadAt(lx, ly) {
+    let best = null, bestD = Infinity;
+    for (const b of strand) {
+      const d = Math.hypot(b.x - lx, b.y - ly);
+      const reach = Math.max((b.rPx || 16) + 8, 22);
+      if (d < reach && d < bestD) { best = b; bestD = d; }
+    }
+    return best;
+  }
+
+  function cordDropIndex(clientX, clientY) {
+    const lx = clientX - stageRect.left;
+    const ly = clientY - stageRect.top;
+    if (lx < -10 || lx > stageW + 10 || ly < -10 || ly > stageH + 10) return null;
+    const m = cordMetrics();
+    const u = clamp((lx - m.x0) / m.span, 0, 1);
+    const cp = pointOnCord(u);
+    if (Math.abs(ly - cp.y) > 76) return null;
+    let idx = 0;
+    while (idx < strand.length && strand[idx].tx < lx) idx++;
+    return idx;
+  }
+
+  railEl.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest("[data-bead-btn]");
+    if (!btn || drag) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const id = btn.dataset.beadBtn;
+    const def = findBead(id);
+    if (e.pointerType !== "touch") e.preventDefault();
+    drag = {
+      mode: "pending-tray",
+      id,
+      mm: def?.diameterMm || 8,
+      btn,
+      isTouch: e.pointerType === "touch",
+      x0: e.clientX, y0: e.clientY,
+      x: e.clientX, y: e.clientY,
+      gx: e.clientX, gy: e.clientY,
+      snapIndex: null
+    };
+  });
+
+  stageEl.addEventListener("pointerdown", (e) => {
+    if (drag || e.target.closest("button, select, .st-pop, .st-stage-bar, .st-stage-top")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    stageRect = stageEl.getBoundingClientRect();
+    const lx = e.clientX - stageRect.left;
+    const ly = e.clientY - stageRect.top;
+
+    if (viewMode === "ring") {
+      drag = { mode: "spin", lastX: e.clientX };
+      stageEl.classList.add("is-grabbing");
       return;
     }
 
-    const slotBead = e.target.closest("[data-cord-slots] [data-uid]");
-    if (slotBead) {
-      const uid = slotBead.dataset.uid;
-      if (selectedUid === uid) closeInspector();
-      else openInspector(uid);
-      return;
+    const hit = hitBeadAt(lx, ly);
+    if (hit) {
+      closePop();
+      drag = {
+        mode: "cord",
+        node: hit,
+        id: hit.id,
+        mm: hit.mm,
+        x0: e.clientX, y0: e.clientY,
+        x: e.clientX, y: e.clientY,
+        gx: e.clientX, gy: e.clientY,
+        localX: lx, localY: ly,
+        moved: false,
+        pulledOff: false
+      };
+      stageEl.classList.add("is-grabbing");
+    } else {
+      closePop();
     }
+  });
 
-    const inspSize = e.target.closest("[data-insp-size]");
-    if (inspSize && selectedUid) {
-      const node = strand.find((n) => n.uid === selectedUid);
-      if (node) {
-        const prev = snapshotStrand();
-        node.mm = Number(inspSize.dataset.inspSize);
-        pushUndo(prev);
-        playChime(1800, 0.06, 0.04);
-        openInspector(selectedUid);
-        refreshAll();
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+
+    if (drag.mode === "pending-tray") {
+      const dx = e.clientX - drag.x0;
+      const dy = e.clientY - drag.y0;
+      if (drag.isTouch) {
+        // Horizontal swipe scrolls tray effortlessly; upward drag lifts bead onto cord
+        if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 8) { drag = null; return; }
+        if (dy < -9 && Math.abs(dy) >= Math.abs(dx) * 0.7) {
+          drag.mode = "tray";
+          drag.btn.classList.add("is-lifted");
+          if (viewMode === "ring") setMode("cord");
+          stageEl.classList.add("is-grabbing");
+        }
+      } else if (Math.hypot(dx, dy) > 6) {
+        drag.mode = "tray";
+        drag.btn.classList.add("is-lifted");
+        if (viewMode === "ring") setMode("cord");
+        stageEl.classList.add("is-grabbing");
       }
       return;
     }
 
-    if (e.target.closest("[data-insp-dup]") && selectedUid) {
-      const idx = strand.findIndex((n) => n.uid === selectedUid);
-      if (idx >= 0) addBeadAt(strand[idx].id, idx + 1, strand[idx].mm);
-      return;
-    }
-    if (e.target.closest("[data-insp-del]") && selectedUid) { removeByUid(selectedUid); return; }
-    if (e.target.closest("[data-insp-close]")) { closeInspector(); return; }
-
-    const modeBtn = e.target.closest("[data-view-mode]");
-    if (modeBtn) {
-      viewMode = modeBtn.dataset.viewMode;
-      $$("[data-view-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.viewMode === viewMode));
-      $("[data-stage-hint]").textContent = viewMode === "cord" ? "Open silk cord · drag stage to inspect" : "Drag stage to rotate 360°";
+    if (drag.mode === "tray") {
+      drag.snapIndex = cordDropIndex(e.clientX, e.clientY);
       return;
     }
 
-    const surfBtn = e.target.closest("[data-surface]");
-    if (surfBtn) {
-      surface = surfBtn.dataset.surface;
-      root.dataset.backdrop = surface;
-      $$("[data-surface]").forEach((b) => b.classList.toggle("is-active", b.dataset.surface === surface));
+    if (drag.mode === "cord") {
+      const lx = e.clientX - stageRect.left;
+      const ly = e.clientY - stageRect.top;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+        drag.moved = true;
+        pushUndo();
+      }
+      if (!drag.moved) return;
+
+      const m = cordMetrics();
+      const cp = pointOnCord(clamp((lx - m.x0) / m.span, 0, 1));
+      drag.pulledOff = Math.abs(ly - cp.y) > 64;
+      drag.localX = clamp(lx, m.x0, m.x1);
+      drag.localY = cp.y;
+
+      if (!drag.pulledOff) {
+        const curIdx = strand.indexOf(drag.node);
+        let nextIdx = 0;
+        for (let i = 0; i < strand.length; i++) {
+          if (strand[i] === drag.node) continue;
+          if (strand[i].tx < drag.localX) nextIdx++;
+        }
+        if (curIdx >= 0 && curIdx !== nextIdx) {
+          strand.splice(curIdx, 1);
+          strand.splice(nextIdx, 0, drag.node);
+          syncUI();
+        }
+      }
+      return;
+    }
+
+    if (drag.mode === "spin") {
+      const dx = e.clientX - drag.lastX;
+      ringSpin += dx * 0.012;
+      ringVel = dx * 0.008;
+      drag.lastX = e.clientX;
+    }
+  });
+
+  function onPointerUp() {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    stageEl.classList.remove("is-grabbing");
+
+    if (d.mode === "pending-tray") {
+      flyAddFromButton(d.id, d.btn);
+      return;
+    }
+
+    if (d.mode === "tray") {
+      d.btn.classList.remove("is-lifted");
+      if (d.snapIndex != null) {
+        insertBead(d.id, d.snapIndex, d.mm, d.x - stageRect.left, d.y - stageRect.top);
+      } else {
+        const r = d.btn.getBoundingClientRect();
+        flights.push({ id: d.id, mm: d.mm, x0: d.gx, y0: d.gy, x1: r.left + r.width / 2, y1: r.top + r.height / 2, t0: now(), dur: 260, back: true });
+      }
+      return;
+    }
+
+    if (d.mode === "cord") {
+      if (!d.moved) {
+        openPop(d.node);
+        return;
+      }
+      if (d.pulledOff) {
+        const idx = strand.indexOf(d.node);
+        if (idx >= 0) strand.splice(idx, 1);
+        falling.push({ id: d.id, mm: d.mm, x: d.x - stageRect.left, y: d.y - stageRect.top, r: beadRadiusPx(d.mm), vx: (Math.random() - 0.5) * 3, vy: -2, rot: 0, vr: 0.08, alpha: 1 });
+        syncUI();
+        say("Bead removed.");
+      } else {
+        syncUI();
+      }
+    }
+  }
+
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+
+  /* ── Click Controls ────────────────────────────────────────────────────── */
+  document.addEventListener("click", (e) => {
+    const modeBtn = e.target.closest("[data-mode]");
+    if (modeBtn) { setMode(modeBtn.dataset.mode); return; }
+
+    const tabBtn = e.target.closest("[data-cat]");
+    if (tabBtn) {
+      catFilter = tabBtn.dataset.cat;
+      $$("[data-cat]").forEach((b) => b.classList.toggle("is-active", b.dataset.cat === catFilter));
+      renderTray();
       return;
     }
 
     const cordBtn = e.target.closest("[data-cord]");
     if (cordBtn) {
       cordId = cordBtn.dataset.cord;
-      renderCordSwatches();
-      refreshAll();
+      renderCords();
+      syncUI();
       return;
     }
 
-    const wristBtn = e.target.closest("[data-wrist]");
-    if (wristBtn) {
-      wristCm = Number(wristBtn.dataset.wrist);
-      $$("[data-wrist]").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.wrist) === wristCm)));
-      refreshAll();
-      return;
-    }
-
-    const defSizeBtn = e.target.closest("[data-def-size]");
-    if (defSizeBtn) {
-      defaultMm = Number(defSizeBtn.dataset.defSize);
-      $$("[data-def-size]").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.defSize) === defaultMm)));
-      return;
-    }
-
-    const mirrorBtn = e.target.closest("[data-mirror-toggle]");
+    const mirrorBtn = e.target.closest("[data-mirror]");
     if (mirrorBtn) {
       mirrorOn = !mirrorOn;
       mirrorBtn.setAttribute("aria-pressed", String(mirrorOn));
-      say(mirrorOn ? "Mirror symmetry enabled — each bead pairs on both halves." : "Mirror symmetry off.");
+      say(mirrorOn ? "Mirror mode on — beads pair symmetrically." : "Mirror mode off.");
       return;
     }
 
-    if (e.target.closest("[data-inspire]")) { inspireArrangement(); return; }
-
-    const recipeBtn = e.target.closest("[data-recipe]");
-    if (recipeBtn) {
-      const r = RECIPES.find((x) => x.id === recipeBtn.dataset.recipe);
-      if (r) loadRecipeSequence(r.sequence, r.name, `Loaded “${r.name}”.`);
+    if (e.target.closest("[data-inspire]")) {
+      const r = RECIPES[recipeCursor % RECIPES.length];
+      recipeCursor++;
+      if (!r) return;
+      pushUndo();
+      closePop();
+      $("[data-design-name]").value = r.name;
+      strand = r.sequence.filter((id) => findBead(id)).slice(0, MAX_BEADS).map((id) => {
+        const def = findBead(id);
+        return makeNode(id, def?.diameterMm || 8, stageW * 0.85, stageH * 0.45);
+      });
+      syncUI();
+      say(`Inspired by ${r.name}.`);
       return;
     }
-
-    const catBtn = e.target.closest("[data-cat-filter]");
-    if (catBtn) { catFilter = catBtn.dataset.catFilter; renderFilters(); renderTray(); return; }
-
-    const shadeBtn = e.target.closest("[data-shade-filter]");
-    if (shadeBtn) { shadeFilter = shadeBtn.dataset.shadeFilter; renderFilters(); renderTray(); return; }
 
     if (e.target.closest("[data-undo]") && undoStack.length) {
-      redoStack.push(snapshotStrand());
-      strand = undoStack.pop().map((b) => makeNode(b.id, b.mm));
-      closeInspector();
-      refreshAll();
+      closePop();
+      strand = undoStack.pop().map((n) => makeNode(n.id, n.mm));
+      syncUI();
       say("Undone.");
       return;
     }
-    if (e.target.closest("[data-redo]") && redoStack.length) {
-      undoStack.push(snapshotStrand());
-      strand = redoStack.pop().map((b) => makeNode(b.id, b.mm));
-      closeInspector();
-      refreshAll();
-      say("Redone.");
-      return;
-    }
-    if (e.target.closest("[data-reverse]") && strand.length > 1) {
-      pushUndo(snapshotStrand());
-      strand.reverse();
-      refreshAll();
-      say("Strand order reversed.");
-      return;
-    }
+
     if (e.target.closest("[data-clear]") && strand.length) {
-      pushUndo(snapshotStrand());
+      pushUndo();
+      closePop();
+      strand.forEach((b) => falling.push({ id: b.id, mm: b.mm, x: b.x, y: b.y, r: b.rPx || 15, vx: (Math.random() - 0.5) * 4, vy: -2 - Math.random() * 4, rot: 0, vr: 0.1, alpha: 1 }));
       strand = [];
-      closeInspector();
-      refreshAll();
+      syncUI();
       say("Silk cord cleared.");
       return;
     }
 
-    if (e.target.closest("[data-sound-toggle]")) {
-      soundOn = !soundOn;
-      writeJson(KEYS.sound, soundOn);
-      $("[data-sound-toggle]").setAttribute("aria-pressed", String(soundOn));
-      if (soundOn) playChime(1680, 0.1, 0.06);
+    const popSize = e.target.closest("[data-pop-size]");
+    if (popSize && selectedUid) {
+      const node = strand.find((b) => b.uid === selectedUid);
+      if (node) {
+        pushUndo();
+        node.mm = Number(popSize.dataset.popSize);
+        openPop(node);
+        syncUI();
+      }
       return;
     }
 
-    if (e.target.closest("[data-export-png]") && strand.length) {
-      const a = document.createElement("a");
-      a.download = `${($("[data-design-name]").value.trim() || "aurelia-strand").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
-      a.href = captureThumbnailCard(true);
-      a.click();
-      say("Saved high-resolution design card.");
-      return;
-    }
-
-    if (e.target.closest("[data-save-design]") && strand.length) {
-      const d = { id: `saved-${Date.now()}`, ...makeDesign() };
-      saved.unshift(d);
-      saved = saved.slice(0, 12);
-      writeJson(KEYS.designs, saved);
-      renderSaved();
-      say(`“${d.name}” saved to your archive.`);
+    if (e.target.closest("[data-pop-rm]") && selectedUid) {
+      const idx = strand.findIndex((b) => b.uid === selectedUid);
+      if (idx >= 0) {
+        pushUndo();
+        const b = strand.splice(idx, 1)[0];
+        falling.push({ id: b.id, mm: b.mm, x: b.x, y: b.y, r: b.rPx || 15, vx: 0, vy: -3, rot: 0, vr: 0.08, alpha: 1 });
+        closePop();
+        syncUI();
+        say("Bead removed.");
+      }
       return;
     }
 
     if (e.target.closest("[data-add-design]") && strand.length) {
-      const res = store.addDIY(makeDesign());
+      const counts = new Map();
+      strand.forEach((b) => counts.set(b.id, (counts.get(b.id) || 0) + 1));
+      const design = {
+        name: $("[data-design-name]").value.trim() || "Bespoke Studio Strand",
+        sequence: strand.map((n) => {
+          const b = findBead(n.id);
+          return { id: n.id, name: b?.name || n.id, material: b?.material || "Studio bead", diameterMm: n.mm, swatch: b?.swatch || "#ccc" };
+        }),
+        lineItems: Array.from(counts.entries()).map(([id, quantity]) => ({ id, name: findBead(id)?.name || id, quantity })),
+        wristSizeCm: wristCm,
+        estimatedLengthMm: Math.round(totalMm()),
+        priceTotal: null,
+        cordId,
+        madeToOrder: true,
+        image: captureThumb(),
+        savedAt: new Date().toISOString()
+      };
+      const res = store.addDIY(design);
       say(res.message);
       if (res.ok) {
         window.dispatchEvent(new CustomEvent("ui:toast", { detail: res.message }));
         if (window.confetti) {
-          window.confetti({ particleCount: 55, spread: 64, origin: { y: 0.72 }, colors: ["#c9a46a", "#e3b4aa", "#6d8064", "#faf6ee"] });
+          window.confetti({ particleCount: 52, spread: 64, origin: { y: 0.7 }, colors: ["#c9a46a", "#e3b4aa", "#6d8064", "#faf6ee"] });
         }
       }
-      return;
-    }
-
-    if (e.target.closest("[data-open-saved]")) {
-      $("[data-saved-sheet]").classList.add("is-open");
-      $("[data-saved-sheet]").setAttribute("aria-hidden", "false");
-      $(".at-sheet-scrim").hidden = false;
-      return;
-    }
-    if (e.target.closest("[data-close-saved]")) {
-      $("[data-saved-sheet]").classList.remove("is-open");
-      $("[data-saved-sheet]").setAttribute("aria-hidden", "true");
-      $(".at-sheet-scrim").hidden = true;
-      return;
-    }
-
-    const loadBtn = e.target.closest("[data-load-saved]");
-    if (loadBtn) {
-      const d = saved.find((x) => x.id === loadBtn.dataset.loadSaved);
-      if (d) {
-        $("[data-saved-sheet]").classList.remove("is-open");
-        $(".at-sheet-scrim").hidden = true;
-        if (d.wristSizeCm) {
-          wristCm = Number(d.wristSizeCm);
-          $$("[data-wrist]").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.wrist) === wristCm)));
-        }
-        if (d.cordId) { cordId = d.cordId; renderCordSwatches(); }
-        const seq = (d.sequence || []).map((item) => (typeof item === "string" ? item : item.id));
-        loadRecipeSequence(seq, d.name, `Loaded “${d.name}”.`);
-      }
-      return;
-    }
-
-    const delBtn = e.target.closest("[data-del-saved]");
-    if (delBtn) {
-      saved = saved.filter((x) => x.id !== delBtn.dataset.delSaved);
-      writeJson(KEYS.designs, saved);
-      renderSaved();
     }
   });
 
-  $("[data-design-name]").addEventListener("input", () => refreshAll(null, false));
+  $("[data-wrist]").addEventListener("change", (e) => { wristCm = Number(e.target.value); syncUI(); });
+  $("[data-design-name]").addEventListener("input", () => syncUI());
 
-  document.addEventListener("keydown", (e) => {
-    const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === "z" && document.activeElement?.tagName !== "INPUT") {
-      e.preventDefault();
-      if (e.shiftKey) $("[data-redo]").click(); else $("[data-undo]").click();
-    } else if (e.key === "Escape") {
-      closeInspector();
-      $("[data-saved-sheet]")?.classList.remove("is-open");
-      const s = $(".at-sheet-scrim"); if (s) s.hidden = true;
-    }
-  });
+  function captureThumb() {
+    const S = 240;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const g = c.getContext("2d");
+    const bg = g.createRadialGradient(S / 2, S / 2, 10, S / 2, S / 2, S * 0.7);
+    bg.addColorStop(0, "#fcf8f0"); bg.addColorStop(1, "#e8dcc8");
+    g.fillStyle = bg; g.fillRect(0, 0, S, S);
+    const R = 76;
+    g.beginPath(); g.arc(S / 2, S / 2, R, 0, TAU);
+    g.strokeStyle = cordObj().base; g.lineWidth = 3; g.stroke();
+    const n = strand.length || 1;
+    strand.forEach((b, i) => {
+      const a = -Math.PI / 2 + ((i + 0.5) / n) * TAU;
+      const r = clamp((TAU * R) / Math.max(n * 2.2, 16), 7, 15);
+      const sp = getBeadSprite(b.id);
+      const sz = r * (112 / 44);
+      g.drawImage(sp, S / 2 + Math.cos(a) * R - sz / 2, S / 2 + Math.sin(a) * R - sz / 2, sz, sz);
+    });
+    try { return c.toDataURL("image/jpeg", 0.85); } catch (_) { return "assets/img/mirror-trio.jpg"; }
+  }
 
   /* ── Boot ──────────────────────────────────────────────────────────────── */
-  engine3D = initThreeStage();
-  if (!engine3D) fallback2D = initFallback2D();
+  resize();
+  window.addEventListener("resize", resize);
+  renderCords();
+  renderTray();
 
-  $("[data-sound-toggle]").setAttribute("aria-pressed", String(soundOn));
-  renderCordSwatches();
-  renderRecipes();
-  renderFilters();
-  renderSaved();
-  initSortable();
-
-  // Check homepage handoff -> ?recipe= -> saved draft -> default Iðunn's Orchard starter
   let handoff = null;
   try {
     const raw = sessionStorage.getItem(KEYS.handoff);
@@ -1161,30 +1159,22 @@
   if (handoff) {
     $("[data-design-name]").value = "My Studio Strand";
     strand = handoff.filter((id) => findBead(id)).map((id) => makeNode(id));
-    refreshAll(null, true);
-    say("Your homepage strand is ready in 3D.");
   } else if (initialRecipe) {
     $("[data-design-name]").value = initialRecipe.name;
-    strand = initialRecipe.sequence.filter((id) => findBead(id)).map((id) => makeNode(id, findBead(id).diameterMm));
-    refreshAll(null, true);
-    say(`Starting with “${initialRecipe.name}” — drag or tap beads to make it yours.`);
+    strand = initialRecipe.sequence.filter((id) => findBead(id)).map((id) => makeNode(id));
   } else if (draft && Array.isArray(draft.nodes) && draft.nodes.length) {
     if (draft.name) $("[data-design-name]").value = draft.name;
-    if (draft.wristCm) {
-      wristCm = Number(draft.wristCm);
-      $$("[data-wrist]").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.wrist) === wristCm)));
-    }
-    if (draft.cordId) { cordId = draft.cordId; renderCordSwatches(); }
+    if (draft.wristCm) { wristCm = Number(draft.wristCm); $("[data-wrist]").value = String(wristCm); }
+    if (draft.cordId) { cordId = draft.cordId; renderCords(); }
     strand = draft.nodes.filter((n) => findBead(n.id)).map((n) => makeNode(n.id, n.mm));
-    refreshAll(null, true);
-  } else {
-    // Start with a ready-to-play 3D sample so first impression is immediately sculptural & alive
-    const starter = RECIPES[0];
-    if (starter) {
-      $("[data-design-name]").value = starter.name;
-      strand = starter.sequence.filter((id) => findBead(id)).map((id) => makeNode(id, findBead(id).diameterMm));
-    }
-    refreshAll(null, true);
-    say("Drag beads from the library onto the silk cord, or spin the 3D strand.");
+  } else if (RECIPES[0]) {
+    // Start with a tasteful half-finished strand so the cord looks jewel-like immediately yet invites play
+    $("[data-design-name]").value = RECIPES[0].name;
+    strand = RECIPES[0].sequence.slice(0, 9).filter((id) => findBead(id)).map((id) => makeNode(id));
   }
+
+  computeTargets();
+  strand.forEach((b) => { b.x = b.tx; b.y = b.ty; b.born = 0; });
+  syncUI(true);
+  window.requestAnimationFrame(tick);
 })();
