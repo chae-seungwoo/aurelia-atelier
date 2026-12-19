@@ -44,7 +44,7 @@
     const query = (params.get("q") || "").trim().toLowerCase();
     let list = products();
     let heading = "Pieces for the moments in between";
-    let copy = "Three Signature stories, a few everyday palette studies, and room to make something of your own.";
+    let copy = "Four Signature stories across necklaces and our first bracelet, everyday palette studies, and room to make your own.";
     if (view === "coming") {
       list = [];
       heading = "In the Atelier";
@@ -67,9 +67,17 @@
         if (mount && recipe) mount.innerHTML = `<p class="eyebrow">Make it your own</p><h2>${escape(recipe.name)}</h2><p>${escape(recipe.note)}</p><a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(recipe.id)}">Open this DIY recipe <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
       }
     } else if (category) {
-      list = category === "necklaces" ? list : [];
-      heading = category === "necklaces" ? "Signature necklaces" : "A future studio direction";
-      copy = category === "necklaces" ? "Stories told in colour, shape and the small details we choose to keep." : "This category is in the Atelier. No pieces or launch dates have been confirmed.";
+      list = products().filter((p) => p.category === category);
+      if (category === "necklaces") {
+        heading = "Signature necklaces";
+        copy = "Stories told in colour, shape and the small details we choose to keep.";
+      } else if (category === "bracelets") {
+        heading = "Bracelets";
+        copy = "A new shelf on the studio mirror tray — warm amber light beside our first strands.";
+      } else {
+        heading = "A future studio direction";
+        copy = "This category is in the Atelier. No pieces or launch dates have been confirmed.";
+      }
     }
     if (query) {
       list = list.filter((p) => `${p.name} ${p.originalName} ${p.promise} ${p.story} ${p.materials}`.toLowerCase().includes(query));
