@@ -203,18 +203,21 @@ html:has(.studio-body),
 /* Minimal Bead Popover */
 .st-pop {
   position: absolute;
+  left: 0;
+  top: 0;
   z-index: 6;
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: calc(100% - 20px);
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid rgba(169, 133, 82, 0.42);
   background: rgba(252, 248, 240, 0.96);
   box-shadow: 0 12px 28px rgba(36, 37, 30, 0.16);
-  transform: translate(-50%, calc(-100% - 16px));
   white-space: nowrap;
 }
+.st-pop[hidden] { display: none !important; }
 .st-pop-title { font-family: var(--serif); font-size: 15px; font-style: italic; padding-right: 4px; }
 .st-pop-sizes { display: flex; gap: 3px; }
 .st-pop-sizes button {
@@ -380,7 +383,8 @@ html:has(.studio-body),
   flex-shrink: 0;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.st-tab.is-active { background: #24251e; border-color: #24251e; color: #faf6ee; }
+.st-tab.is-active,
+.st-tab[aria-selected="true"] { background: #24251e; border-color: #24251e; color: #faf6ee; }
 
 .st-cord-dots {
   display: flex;
@@ -462,7 +466,7 @@ html:has(.studio-body),
   line-height: 16px;
   text-align: center;
 }
-.st-bead-qty[hidden] { display: none; }
+.st-bead-qty[hidden] { display: none !important; }
 
 /* ── Mobile Fine-Tuning (zero horizontal overflow guaranteed down to 320px) ─ */
 @media (max-width: 680px) {
@@ -474,6 +478,10 @@ html:has(.studio-body),
   .st-wrist-pill span { display: none; }
   .st-wrist-pill, .st-mini-pill { height: 30px; padding: 0 9px; font-size: 9.5px; }
   .st-cta { height: 32px; padding: 0 13px; font-size: 9.5px; letter-spacing: 0.12em; }
+  .st-pop { gap: 5px; padding: 5px 8px; }
+  .st-pop-title { font-size: 13px; max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
+  .st-pop-sizes button { padding: 0 6px; font-size: 9.5px; }
+  .st-pop-rm { padding: 0 7px; font-size: 9.5px; }
   .st-bead-btn { flex: 0 0 66px; padding: 5px 1px 3px; }
   .st-bead-btn canvas { width: 40px; height: 40px; }
   .st-bead-label { font-size: 9px; max-width: 64px; }
