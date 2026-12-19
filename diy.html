@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>The Bead Studio — Aurelia Atelier</title>
-  <meta name="description" content="One silk cord, a tray of beads and your own hands. Drag beads onto the cord, arrange them, then tie your strand at Aurelia Atelier.">
-  <meta name="theme-color" content="#efe6d6">
+  <meta name="description" content="Craft your own bespoke strand in 3D at Aurelia Atelier. Drag beads onto a silk cord, mirror symmetrically, inspect in 360 degrees, and add to your edit.">
+  <meta name="theme-color" content="#f3ecdf">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,153 +16,218 @@
   <link rel="stylesheet" href="assets/css/studio.css">
 </head>
 <body data-page="diy" class="studio-body">
-  <div class="bs-app" data-studio>
-    <header class="bs-top">
-      <a class="bs-back" href="index.html" aria-label="Back to Aurelia Atelier home">
+  <div class="at-studio" data-studio data-backdrop="linen">
+    <!-- Top Bar -->
+    <header class="at-top">
+      <a class="at-back" href="index.html" aria-label="Back to Aurelia Atelier home">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
-        <span class="bs-logo">Aurelia<small>Atelier</small></span>
+        <span class="at-brand">Aurelia<small>Atelier</small></span>
       </a>
-      <div class="bs-title">
-        <span class="bs-eyebrow">The bead studio · one cord</span>
-        <input class="bs-name" type="text" maxlength="60" data-design-name placeholder="Name your strand" aria-label="Name your strand" autocomplete="off">
+
+      <div class="at-title-wrap">
+        <span class="at-eyebrow">3D Bespoke Bead Studio</span>
+        <input class="at-name-input" type="text" maxlength="52" data-design-name placeholder="Name your strand…" aria-label="Name your strand" autocomplete="off">
       </div>
-      <div class="bs-top-actions">
-        <button class="bs-pill" type="button" data-open-sheet="saved">Saved <span class="bs-pill-count" data-saved-count>0</span></button>
-        <button class="bs-pill bs-hide-sm" type="button" data-open-sheet="prices">Sizes &amp; prices</button>
-        <button class="bs-round" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn bead sounds on" title="Bead sounds">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="bs-wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+
+      <div class="at-top-right">
+        <button class="at-pill" type="button" data-open-saved>
+          <span>Saved</span>
+          <span class="at-badge" data-saved-count>0</span>
         </button>
-        <button class="bs-round bs-cart" type="button" data-open-cart aria-label="Open shopping bag">
+        <button class="at-icon-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Toggle crystal bead sound" title="Bead sound">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="at-wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+        </button>
+        <button class="at-icon-btn at-cart-btn" type="button" data-open-cart aria-label="Open shopping bag">
           <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
-          <span class="bs-cart-count" data-cart-count>0</span>
+          <span class="at-cart-badge" data-cart-count>0</span>
         </button>
       </div>
     </header>
 
-    <main class="bs-main" id="main-content">
-      <section class="bs-stage" data-stage tabindex="0" aria-label="Bead cord. Drag beads from the library onto the cord. With the cord focused, use arrow keys to choose a bead, Shift plus arrows to move it, Delete to remove it." aria-describedby="bs-help">
-        <div class="bs-stage-mark" aria-hidden="true"><span>No. 01</span><span>Silk cord · hand-knotted</span></div>
-        <div class="bs-empty" data-empty>
-          <p>Drag a bead onto the cord</p>
-          <small>or tap one to thread it from the needle end</small>
+    <!-- Main Two-Column Studio Workspace -->
+    <main class="at-workspace" id="main-content">
+      <!-- Left / Top: 3D Interactive Stage + SortableJS Silk Cord Rail -->
+      <section class="at-stage-pane" aria-label="Interactive 3D bracelet preview and silk cord">
+        <div class="at-stage-wrap" data-stage-wrap>
+          <div class="at-canvas-host" data-canvas-host></div>
+
+          <!-- Top-left: View Mode Switcher -->
+          <div class="at-stage-bar at-stage-bar--tl" role="group" aria-label="Display mode">
+            <button class="at-seg-btn is-active" type="button" data-view-mode="loop">3D Loop</button>
+            <button class="at-seg-btn" type="button" data-view-mode="cord">Open Cord</button>
+          </div>
+
+          <!-- Top-right: Backdrop Ambiance Switcher -->
+          <div class="at-stage-bar at-stage-bar--tr" role="group" aria-label="Surface backdrop">
+            <button class="at-dot-btn is-active" type="button" data-surface="linen" title="Warm Linen" aria-label="Warm Linen surface" style="--sw:#efe6d6"></button>
+            <button class="at-dot-btn" type="button" data-surface="velvet" title="Deep Olive Velvet" aria-label="Deep Olive Velvet surface" style="--sw:#2b3126"></button>
+            <button class="at-dot-btn" type="button" data-surface="obsidian" title="Obsidian Studio" aria-label="Obsidian Studio surface" style="--sw:#1c1b19"></button>
+          </div>
+
+          <!-- Empty State Hint -->
+          <div class="at-stage-empty" data-stage-empty>
+            <span class="at-empty-ring" aria-hidden="true">✧</span>
+            <p>Drag a bead onto the silk cord below</p>
+            <small>or tap any bead · try a Norse preset to begin</small>
+          </div>
+
+          <!-- Bottom-left Live Hint -->
+          <div class="at-stage-hint" data-stage-hint>Drag stage to rotate 360°</div>
+
+          <!-- Floating Bead Inspector Popover (opens when clicking a bead on the cord) -->
+          <div class="at-inspector" data-inspector hidden role="dialog" aria-label="Selected bead controls">
+            <div class="at-inspector-head">
+              <strong data-insp-name>Bead</strong>
+              <span data-insp-mat>Studio glass</span>
+            </div>
+            <div class="at-inspector-sizes" role="group" aria-label="Resize selected bead">
+              <button type="button" data-insp-size="6">6mm</button>
+              <button type="button" data-insp-size="8">8mm</button>
+              <button type="button" data-insp-size="10">10mm</button>
+              <button type="button" data-insp-size="12">12mm</button>
+            </div>
+            <div class="at-inspector-actions">
+              <button type="button" data-insp-dup>Duplicate</button>
+              <button type="button" class="is-danger" data-insp-del>Remove</button>
+              <button type="button" data-insp-close aria-label="Close">✕</button>
+            </div>
+          </div>
         </div>
-        <div class="bs-coach" data-coach aria-hidden="true">
-          <span class="bs-coach-bead"></span>
-          <span class="bs-coach-hand"></span>
+
+        <!-- Tactile SortableJS Silk Cord Strip -->
+        <div class="at-cord-dock">
+          <div class="at-cord-head">
+            <div class="at-cord-meta">
+              <span class="at-label">Silk Cord</span>
+              <span class="at-cord-stat"><strong data-bead-count>0</strong> beads · <strong data-length-cm>≈ 0.0 cm</strong></span>
+            </div>
+            <div class="at-cord-tools">
+              <div class="at-cords" data-cords role="radiogroup" aria-label="Silk cord colour"></div>
+              <button class="at-mini-btn" type="button" data-undo disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+              <button class="at-mini-btn" type="button" data-redo disabled title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+              <button class="at-mini-btn" type="button" data-reverse disabled title="Reverse strand order" aria-label="Reverse order">⇄</button>
+              <button class="at-mini-btn" type="button" data-clear disabled title="Clear cord" aria-label="Clear cord">✕</button>
+            </div>
+          </div>
+
+          <div class="at-cord-track-wrap">
+            <span class="at-cord-end at-cord-end--l" aria-hidden="true"></span>
+            <div class="at-cord-line" data-cord-line aria-hidden="true"></div>
+            <div class="at-cord-slots" data-cord-slots role="list" aria-label="Beads on your silk cord. Drag to reorder or click a bead to resize or remove."></div>
+            <span class="at-cord-end at-cord-end--r" aria-hidden="true"></span>
+          </div>
         </div>
-        <div class="bs-tip" data-tip hidden></div>
-        <p id="bs-help" class="visually-hidden">Pull the empty cord to make it sway. Drag a bead off the cord and let go to remove it. Double-click a bead to slide it off.</p>
       </section>
 
-      <aside class="bs-hud" aria-label="Your strand">
-        <div class="bs-hud-block bs-meter">
-          <div class="bs-meter-head"><span>Length</span><strong data-length-label>0 mm</strong></div>
-          <div class="bs-meter-bar" aria-hidden="true"><span data-meter-fill></span><i class="bs-meter-target" data-meter-target></i></div>
-          <p class="bs-fit" data-fit-message>Your first bead can go anywhere on the cord.</p>
-        </div>
-
-        <div class="bs-hud-block bs-wrist" role="radiogroup" aria-label="Wrist size">
-          <span class="bs-label">Wrist</span>
-          <div class="bs-seg" data-wrist-group>
-            <button type="button" role="radio" data-wrist="14">14</button>
-            <button type="button" role="radio" data-wrist="15">15</button>
-            <button type="button" role="radio" data-wrist="16">16</button>
-            <button type="button" role="radio" data-wrist="17">17</button>
-            <button type="button" role="radio" data-wrist="18">18</button>
+      <!-- Right / Bottom: Playful Workbench & Draggable Bead Library -->
+      <aside class="at-panel" aria-label="Bead library and strand controls">
+        <!-- Wrist Fit & Summary -->
+        <div class="at-card at-fit-card">
+          <div class="at-fit-top">
+            <div>
+              <span class="at-label">Estimated Length</span>
+              <strong class="at-fit-val" data-length-label>≈ 0.0 cm</strong>
+            </div>
+            <div class="at-price-col">
+              <span class="at-label">Estimated Total</span>
+              <strong class="at-price-val">Price on request</strong>
+            </div>
           </div>
-          <span class="bs-unit">cm</span>
+
+          <div class="at-meter">
+            <div class="at-meter-fill" data-meter-fill></div>
+            <span class="at-meter-mark" data-meter-mark></span>
+          </div>
+
+          <div class="at-wrist-row">
+            <span class="at-label">Wrist</span>
+            <div class="at-wrist-seg" role="radiogroup" aria-label="Wrist circumference">
+              <button type="button" role="radio" data-wrist="14">14</button>
+              <button type="button" role="radio" data-wrist="15">15</button>
+              <button type="button" role="radio" data-wrist="16" aria-checked="true">16</button>
+              <button type="button" role="radio" data-wrist="17">17</button>
+              <button type="button" role="radio" data-wrist="18">18</button>
+              <button type="button" role="radio" data-wrist="19">19</button>
+            </div>
+            <span class="at-unit">cm</span>
+          </div>
+          <p class="at-fit-note" data-fit-message>Add beads or load a Norse preset to begin.</p>
         </div>
 
-        <div class="bs-hud-block bs-stats">
-          <div><span class="bs-label">Beads</span><strong data-bead-count>0</strong></div>
-          <div><span class="bs-label">Estimated total</span><strong data-diy-total>TODO: 待补充</strong></div>
+        <!-- Playful Controls: Mirror, Default Size, Inspire, Presets -->
+        <div class="at-card at-play-card">
+          <div class="at-play-row">
+            <button class="at-toggle-pill" type="button" data-mirror-toggle aria-pressed="false" title="Mirror every bead symmetrically on both halves">
+              <span class="at-toggle-dot"></span>
+              <span>Mirror</span>
+            </button>
+
+            <div class="at-size-group" role="radiogroup" aria-label="Default bead diameter">
+              <span class="at-label">Size</span>
+              <button type="button" role="radio" data-def-size="6">6</button>
+              <button type="button" role="radio" data-def-size="8" aria-checked="true">8</button>
+              <button type="button" role="radio" data-def-size="10">10</button>
+              <button type="button" role="radio" data-def-size="12">12</button>
+            </div>
+
+            <button class="at-inspire-btn" type="button" data-inspire title="Generate a balanced colour arrangement">
+              ✦ Inspire
+            </button>
+          </div>
+
+          <div class="at-presets-row">
+            <span class="at-label">Stories</span>
+            <div class="at-presets" data-recipes></div>
+          </div>
         </div>
 
-        <div class="bs-hud-block bs-order-wrap">
-          <span class="bs-label">Order on the cord</span>
-          <ol class="bs-order" data-order aria-label="Bead order"></ol>
+        <!-- Draggable Bead Library (SortableJS clone source) -->
+        <div class="at-library">
+          <div class="at-lib-filters">
+            <div class="at-tabs" data-cat-filters role="tablist" aria-label="Bead categories"></div>
+            <div class="at-shades" data-shade-filters aria-label="Filter by shade"></div>
+          </div>
+          <div class="at-bead-grid" data-bead-tray role="list" aria-label="Drag beads onto the silk cord or tap to add"></div>
         </div>
 
-        <div class="bs-tools">
-          <button class="bs-tool" type="button" data-undo disabled aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-          <button class="bs-tool" type="button" data-redo disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-          <button class="bs-tool" type="button" data-clear aria-label="Slide every bead off" title="Slide every bead off"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg></button>
-          <button class="bs-tool" type="button" data-save-design aria-label="Save design on this device" title="Save on this device"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+        <!-- Action Footer -->
+        <div class="at-actions">
+          <button class="at-btn-ghost" type="button" data-export-png disabled title="Save high-resolution card image">Snapshot</button>
+          <button class="at-btn-ghost" type="button" data-save-design disabled>Save</button>
+          <button class="at-btn-primary" type="button" data-add-design disabled>
+            <span>Add to Edit</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          </button>
         </div>
-        <button class="bs-tie" type="button" data-tie disabled>
-          <span>Tie the strand</span>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3"/></svg>
-        </button>
-        <p class="bs-status" data-status role="status" aria-live="polite"></p>
+        <p class="at-status" data-status role="status" aria-live="polite"></p>
       </aside>
     </main>
 
-    <section class="bs-tray" aria-label="Bead library">
-      <div class="bs-tray-head">
-        <div class="bs-tray-title">
-          <span class="bs-eyebrow">The bead library</span>
-          <h1>Choose. Drag. <em>Thread.</em></h1>
+    <!-- Saved Designs Drawer -->
+    <div class="at-sheet-scrim" data-close-saved hidden></div>
+    <aside class="at-sheet" data-saved-sheet aria-hidden="true" aria-label="Saved strands">
+      <div class="at-sheet-head">
+        <div>
+          <span class="at-eyebrow">Your archive</span>
+          <h2>Saved Strands</h2>
         </div>
-        <div class="bs-tray-controls">
-          <div class="bs-tray-row">
-            <div class="bs-filters bs-cat-filters" data-cat-filters aria-label="Filter by bead type"></div>
-            <div class="bs-filters" data-filters aria-label="Filter by colour"></div>
-          </div>
-          <div class="bs-tray-row bs-tray-row--split">
-            <div class="bs-row"><span class="bs-label">Story recipes</span><div class="bs-recipes" data-recipes></div></div>
-            <div class="bs-row"><span class="bs-label">Cord</span><div class="bs-cords" data-cords role="radiogroup" aria-label="Cord colour"></div></div>
-          </div>
-        </div>
+        <button class="at-icon-btn" type="button" data-close-saved aria-label="Close saved drawer">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
       </div>
-      <div class="bs-wells" data-wells role="list"></div>
-      <p class="bs-tray-note">Palette names are visual studies. Material, size and price stay <em>TODO: 待补充</em> until the studio confirms them.</p>
-    </section>
-
-    <section class="bs-finale" data-finale hidden aria-label="Your tied strand">
-      <span class="bs-eyebrow">Tied by hand · made to order</span>
-      <h2 data-finale-name>Your new strand</h2>
-      <p class="bs-finale-meta" data-finale-meta></p>
-      <dl class="bs-finale-list">
-        <div><dt>Length</dt><dd data-finale-length>TODO: 待补充</dd></div>
-        <div><dt>Wrist</dt><dd data-finale-wrist>16 cm</dd></div>
-        <div><dt>Estimated total</dt><dd data-finale-total>TODO: 待补充</dd></div>
-      </dl>
-      <p class="bs-finale-hint">Drag the bracelet to turn it.</p>
-      <div class="bs-finale-actions">
-        <button class="bs-tie" type="button" data-add-design><span>Add to bag</span><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
-        <button class="bs-ghost-btn" type="button" data-finale-save>Save on this device</button>
-        <button class="bs-ghost-btn" type="button" data-untie>Untie &amp; keep arranging</button>
-      </div>
-      <p class="bs-status" data-finale-status role="status" aria-live="polite"></p>
-    </section>
-
-    <div class="bs-sheet-scrim" data-sheet-close hidden></div>
-    <aside class="bs-sheet" data-sheet aria-hidden="true" aria-label="Studio drawer">
-      <div class="bs-sheet-head">
-        <div class="bs-sheet-tabs" role="tablist">
-          <button type="button" role="tab" data-sheet-tab="saved">Saved designs</button>
-          <button type="button" role="tab" data-sheet-tab="prices">Sizes &amp; prices</button>
-        </div>
-        <button class="bs-round" type="button" data-sheet-close aria-label="Close drawer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-      </div>
-      <div class="bs-sheet-panel" data-sheet-panel="saved">
-        <p class="bs-sheet-note">Designs are kept only in this browser.</p>
-        <div data-saved-list></div>
-      </div>
-      <div class="bs-sheet-panel" data-sheet-panel="prices" hidden>
-        <p class="bs-sheet-note">Values stay blank until the studio confirms them. Entries are saved in this browser only and feed the estimator — they are not official prices.</p>
-        <label class="bs-fee">Stringing / assembly fee
-          <input type="number" min="0" step="0.01" inputmode="decimal" data-assembly-fee placeholder="TODO: 待补充">
-        </label>
-        <div class="bs-price-config" data-price-config></div>
-      </div>
+      <div class="at-sheet-body" data-saved-list></div>
     </aside>
   </div>
 
-  <canvas class="bs-scene" data-scene aria-hidden="true"></canvas>
-  <canvas class="bs-fx" data-fx aria-hidden="true"></canvas>
-
   <div data-layout="overlays"></div>
+
+  <!-- Mature GitHub Open-Source Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Aurelia Core + Studio Engine -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/products.js"></script>
   <script src="assets/js/diy-data.js"></script>

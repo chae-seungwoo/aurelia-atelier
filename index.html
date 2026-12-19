@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aurelia Atelier — A story for the moment</title>
-  <meta name="description" content="Aurelia Atelier gathers small jewellery stories, everyday palette studies and a bead-by-bead DIY worktable.">
+  <meta name="description" content="Aurelia Atelier gathers Norse-inspired jewellery stories, everyday essentials and an interactive 3D Bead Studio.">
   <meta name="theme-color" content="#f3ecdf">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,19 +25,28 @@
     </div>
 
     <div class="intro-grid">
-      <div class="intro-copy">
+      <div class="intro-copy" data-intro-left>
         <svg class="intro-star icon" aria-hidden="true"><use href="#i-star"/></svg>
         <p class="intro-eyebrow">A small atelier · stories, colour, your own hands</p>
-        <h1 class="intro-wordmark">Aurelia<span>Atelier</span></h1>
+        <h1 class="intro-wordmark intro-wordmark--drawn" aria-label="Aurelia Atelier">
+          <svg class="intro-handwriting" viewBox="0 0 540 132" role="img" aria-hidden="true">
+            <!-- Continuous calligraphic brush-pen signature: Aurelia -->
+            <path class="hw-stroke" d="M22,96 C38,56 60,18 76,16 C86,15 88,58 92,94 M40,68 C62,64 88,60 112,56 C108,76 112,92 124,92 C136,92 146,72 152,56 C148,74 150,92 162,92 C172,92 182,74 188,56 C192,52 198,64 196,92 C198,74 210,56 224,56 C216,74 220,92 234,92 C248,92 258,76 260,64 C262,54 248,54 244,68 C240,84 252,94 268,90 C286,86 306,42 314,18 C318,8 308,14 300,48 C294,74 298,94 314,92 C328,90 340,72 346,58 C342,76 346,92 358,92 C372,92 386,74 392,62 C384,54 370,60 368,76 C366,90 380,94 394,82 C402,74 406,62 408,58 C404,76 410,92 424,92 C442,92 464,76 508,72" />
+            <!-- Dot of the i + flourish underline -->
+            <path class="hw-stroke hw-dot" d="M350,38 C352,36 355,36 355,39" />
+            <path class="hw-stroke hw-sub" d="M126,112 C210,104 328,104 422,112" />
+          </svg>
+          <span class="intro-sub-hand">Atelier</span>
+        </h1>
         <p class="intro-slogan">A little room<br><em>to be where you are.</em></p>
-        <p class="intro-note">Find a story, choose a colour, or make an arrangement that feels like yours.</p>
+        <p class="intro-note">Discover a Norse legend, choose a colour, or weave a strand in 3D.</p>
         <button class="intro-enter" type="button" data-intro-enter>
           <span class="intro-script">Unveil the beauty that is yours</span>
           <span class="intro-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
         </button>
       </div>
 
-      <figure class="intro-visual">
+      <figure class="intro-visual" data-intro-right>
         <img src="assets/img/mirror-trio.jpg" alt="Three finished beaded pieces arranged together on a vintage gilt mirror tray" width="1024" height="682">
         <figcaption><span>Mirror-tray still life</span><span>Norse edit · No. 01</span></figcaption>
 
@@ -67,6 +76,19 @@
     </div>
   </section>
 
+  <!-- Single-line continuous calligraphic reveal: "Welcome to your beauty" -> straight silk thread pulling right -->
+  <div class="unveil-stage" data-unveil-stage hidden aria-hidden="true">
+    <div class="unveil-inner">
+      <svg class="unveil-svg" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet">
+        <!-- Single unbroken silk thread weaving straight through the cursive English script -->
+        <path class="unveil-thread-script" data-unveil-script
+          d="M0,136 C90,136 140,134 195,126 C210,124 222,74 232,72 C240,70 236,154 246,154 C256,154 268,94 276,94 C284,94 282,152 294,152 C308,152 324,104 334,104 C344,104 332,148 348,148 C362,148 378,86 388,80 C396,76 384,148 400,148 C414,148 424,114 436,114 C446,114 434,148 450,148 C464,148 474,118 486,118 C496,118 494,146 508,146 C522,146 534,116 544,116 C552,116 550,146 566,146 C586,146 604,132 634,130 C648,129 662,92 670,92 C676,92 668,148 682,148 C696,148 708,118 720,118 C730,118 720,148 738,148 C754,148 768,116 778,116 C786,116 778,176 766,184 C758,190 778,148 804,138 C822,130 834,116 846,116 C856,116 848,148 864,148 C878,148 890,116 902,116 C912,116 908,148 924,148 C942,148 960,82 970,76 C978,72 964,148 982,148 C998,148 1010,118 1022,118 C1032,118 1026,148 1044,148 C1062,148 1084,136 1200,136" />
+        <!-- Clean taut silk line that snaps straight and shoots right -->
+        <line class="unveil-thread-straight" data-unveil-straight x1="0" y1="136" x2="1200" y2="136" />
+      </svg>
+      <p class="unveil-caption" data-unveil-caption>Welcome to your beauty</p>
+    </div>
+  </div>
   <div class="intro-lens" data-intro-lens aria-hidden="true"></div>
 
   <div data-layout="header"></div>
@@ -119,7 +141,7 @@
           <a class="hero-card hero-card--coming" href="shop.html">
             <span class="idx">No. 01 — The first edit</span>
             <h3>A piece for this moment</h3>
-            <p>Stories · palette studies · your own design</p>
+            <p>Norse stories · Everyday Essentials · 3D Bead Studio</p>
             <span class="hero-card-link">Find your way in →</span>
           </a>
         </div>
@@ -130,8 +152,8 @@
       <div class="container trust-inner">
         <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> Handmade in small batches</div>
         <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg> Three Signature stories</div>
-        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg> Made by hand · timing to be confirmed</div>
-        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Checkout is a review only</div>
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg> Made to order · studio dispatch</div>
+        <div class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Private studio concierge</div>
       </div>
     </div>
 
@@ -204,7 +226,7 @@
     </section>
 
     <section class="essentials-home" aria-labelledby="essentials-title">
-      <div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="essentials-title">Small colour, everyday company</h2></div><p class="head-note">Short, easy palette studies for layering or a first piece. Product construction, prices and availability are still TODO: 待补充.</p></div><div class="essential-grid" data-essentials-grid></div></div>
+      <div class="container"><div class="section-head"><div><p class="eyebrow">B line · Essentials</p><h2 id="essentials-title">Small colour, everyday company</h2></div><p class="head-note">Lighter single-strand companions made to wear solo or layered beside our Signature edit. Price on request.</p></div><div class="essential-grid" data-essentials-grid></div></div>
     </section>
 
     <section class="categories" aria-labelledby="cat-title">
@@ -233,11 +255,12 @@
           </a>
 
           <a class="cat" href="shop.html?category=rings">
-            <span class="cat-circle">
-              <span class="cat-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>In progress</span></span>
+            <span class="cat-circle cat-circle--soon">
+              <img src="assets/img/illust-sol.jpg" alt="Rings coming soon to Aurelia Atelier" width="480" height="480" loading="lazy">
+              <span class="cat-soon-pill">Coming soon</span>
             </span>
             <span class="cat-label">Rings</span>
-            <span class="cat-sub">New category — in progress</span>
+            <span class="cat-sub">Upcoming edition · notify me</span>
           </a>
 
           <a class="cat cat--all" href="shop.html">
@@ -281,7 +304,7 @@
 
           <div class="look-note">
             <p class="look-note-eyebrow">From the first edit</p>
-            <p>Meet our three Norse-inspired Signature stories, explore an everyday palette study, or weave a strand bead by bead.</p>
+            <p>Meet our three Norse-inspired Signature stories, explore our Everyday Essentials, or weave a strand in 3D.</p>
             <a class="link look-note-link" href="shop.html">Explore by feeling <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
 
@@ -356,7 +379,7 @@
             <p class="eyebrow">05 — The journal, in pictures</p>
             <h2 id="journal-title">Follow the studio</h2>
           </div>
-          <span class="insta-handle">@aurelia.atelier · link to be configured</span>
+          <span class="insta-handle">@aurelia.atelier</span>
         </div>
 
         <div class="insta-grid">
@@ -412,6 +435,8 @@
   <script src="assets/js/cart-ui.js"></script>
   <script src="assets/js/pages.js"></script>
   <script src="assets/js/diy-home.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/motion.js"></script>
 </body>
