@@ -38,7 +38,7 @@
     if (url) {
       return `<a href="${url}" target="_blank" rel="noreferrer" aria-label="${name}">${icon(symbol)}</a>`;
     }
-    return `<button class="social-pending" type="button" data-social-pending="${name}" aria-label="${name} — link to be configured" title="${name} link to be configured">${icon(symbol)}</button>`;
+    return `<button class="social-pending" type="button" data-social-pending="${name}" aria-label="${name} — opening soon" title="${name} — opening soon">${icon(symbol)}</button>`;
   };
 
   const sprite = `
@@ -157,7 +157,7 @@
 
           <div class="footer-contact">
             <h4>The studio</h4>
-            <p>Made and packed by hand.<br>Contact details to be configured.</p>
+            <p>Crafted &amp; packed by hand<br>in small studio batches.</p>
             <p>${config.contactEmail ? `<a href="mailto:${config.contactEmail}">${config.contactEmail}</a>` : `<a href="contact.html">Contact the studio</a>`}</p>
           </div>
         </div>
@@ -165,7 +165,7 @@
         <div class="footer-bottom">
           <span>© ${new Date().getFullYear()} Aurelia Atelier · Jewelry with character</span>
           <div class="payments" aria-label="Payment methods">
-            <span class="pay">PAYMENT TO BE CONFIGURED</span>
+            <span class="pay">BESPOKE STUDIO INQUIRY</span>
           </div>
         </div>
       </div>
@@ -215,7 +215,7 @@
       </div>
       <div class="cart-body" data-cart-body></div>
       <div class="cart-foot">
-        <div class="cart-subtotal"><span>Subtotal</span><span data-cart-subtotal>TBC</span></div>
+        <div class="cart-subtotal"><span>Subtotal</span><span data-cart-subtotal>Price on request</span></div>
         <a class="btn" href="checkout.html" data-cart-checkout>Checkout ${icon("arrow")}</a>
         <a class="cart-view-link" href="cart.html">View full bag</a>
         <button class="cart-clear" type="button" data-cart-clear>Clear edit</button>

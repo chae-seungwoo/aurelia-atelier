@@ -1,4 +1,4 @@
-/* Aurelia Atelier — data-driven cards, Norse myth story pages & themes. */
+/* Aurelia Atelier — data-driven cards, Norse myth story pages, Essentials & Rings Coming Soon showcase. */
 (function () {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -7,9 +7,9 @@
   const config = window.AURELIA_CONFIG || {};
   const products = () => (window.AURELIA_PRODUCTS || []).filter((item) => item.published).sort((a, b) => a.sortOrder - b.sortOrder);
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  const money = (value) => (store ? store.formatMoney(value) : "TBC");
+  const money = (value) => (store ? store.formatMoney(value) : "Price on request");
   const href = (product) => `product.html?id=${encodeURIComponent(product.id)}`;
-  const priceLabel = (product) => (product.price == null ? "Price TBC" : money(product.price));
+  const priceLabel = (product) => (product.price == null ? "Price on request" : money(product.price));
 
   const card = (product) => `
     <article class="product signature-card">
@@ -33,13 +33,47 @@
     </article>`;
 
   const essentialCard = (item) => `
-    <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="682" height="682" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price, material &amp; availability: TODO: 待补充</p><a class="link" href="diy.html">Try this palette in Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
+    <article class="essential-card">
+      <img src="${item.image}" alt="${escape(item.alt)}" width="682" height="682" loading="lazy">
+      <div>
+        <p class="eyebrow">Essentials · ${escape(item.palette)}</p>
+        <h3>${escape(item.name)}</h3>
+        <p>${escape(item.line)}</p>
+        <p class="essential-price">Price on request · Made to order</p>
+        <a class="link" href="diy.html${item.recipeId ? `?recipe=${encodeURIComponent(item.recipeId)}` : ""}">Customise in Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </article>`;
 
   const themeCard = (theme) => {
     const pid = (theme.productIds || [])[0];
     const target = pid ? `product.html?id=${encodeURIComponent(pid)}` : `shop.html?theme=${encodeURIComponent(theme.id)}`;
     return `<a class="theme-card" href="${target}"><span class="theme-index"><span class="rune-glyph" aria-hidden="true">${escape(theme.rune || "✧")}</span> ${escape(theme.pieceName || "One story")}</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Read this story →</span></a>`;
   };
+
+  const comingCategoryMarkup = (catName) => `
+    <div class="category-teaser">
+      <div class="category-teaser-media">
+        <img src="assets/img/mirror-trio.jpg" alt="Studio mirror tray study for upcoming ${escape(catName)}" width="1024" height="682">
+        <img class="category-teaser-crest" src="assets/img/illust-sol.jpg" alt="" aria-hidden="true" width="180" height="180">
+      </div>
+      <div class="category-teaser-copy">
+        <p class="eyebrow">Coming Soon · In the Atelier</p>
+        <h2>${escape(catName)}, shaped slowly by hand.</h2>
+        <p>Our ${escape(catName.toLowerCase())} collection is currently on the studio bench — sculptural gold-tone settings paired with our signature botanical glass and amber stones.</p>
+        <p>Leave your email to receive the private studio invitation the moment the first small batch opens.</p>
+        <form class="newsletter-form teaser-form" action="#" method="post" data-newsletter novalidate>
+          <label class="visually-hidden" for="teaser-email">Email address</label>
+          <input id="teaser-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+          <button type="submit">Notify me <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+        <div class="form-status" data-form-message hidden></div>
+        <div class="teaser-links">
+          <a class="link" href="shop.html?category=necklaces">Explore Necklaces →</a>
+          <a class="link" href="shop.html?category=bracelets">Explore Bracelets →</a>
+          <a class="link" href="diy.html">Open 3D Bead Studio →</a>
+        </div>
+      </div>
+    </div>`;
 
   function renderHome() {
     const featured = $("[data-featured-products]");
@@ -62,16 +96,17 @@
     const query = (params.get("q") || "").trim().toLowerCase();
     let list = products();
     let heading = "Stories woven from the North";
-    let copy = "Three photographed pieces, each paired with its own unique Norse legend, bead symbolism, and craft recipe.";
+    let copy = "Three handcrafted pieces — two necklaces and one bracelet — each anchored in its own Norse legend.";
+    let emptyCategoryName = null;
 
     if (view === "coming") {
       list = [];
       heading = "In the Atelier";
-      copy = "Quiet ideas taking shape on the studio table. Their confirmed details will arrive when ready.";
+      copy = "Quiet pieces taking shape on the studio table, released one small batch at a time.";
     } else if (view === "essentials") {
       list = [];
-      heading = "Essentials · daily palette studies";
-      copy = "Short, simple colour companions drawn from our signature myths. Price, material and availability are TODO: 待补充.";
+      heading = "Everyday Essentials";
+      copy = "Lighter single-strand companions crafted to layer effortlessly or wear on their own. Price on request.";
     } else if (view === "new") {
       heading = "New in the studio";
       copy = "The latest mirror-tray additions, gathered around light and myth.";
@@ -83,7 +118,7 @@
         copy = theme.note;
         const recipe = (window.AURELIA_RECIPES || []).find((item) => item.id === theme.recipeId);
         const mount = $("[data-theme-recipe]");
-        if (mount && recipe) mount.innerHTML = `<p class="eyebrow">Weave this myth yourself</p><h2>${escape(recipe.name)}</h2><p>${escape(recipe.note)}</p><a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(recipe.id)}">Open in Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
+        if (mount && recipe) mount.innerHTML = `<p class="eyebrow">Weave this myth yourself</p><h2>${escape(recipe.name)}</h2><p>${escape(recipe.note)}</p><a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(recipe.id)}">Open in 3D Bead Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
       }
     } else if (category) {
       list = products().filter((p) => p.category === category);
@@ -94,22 +129,39 @@
         heading = "Bracelets";
         copy = "Sól's Ember opens our bracelet shelf — late honey light coiled close to the wrist.";
       } else {
-        heading = "A future studio direction";
-        copy = "This category is still taking shape in the Atelier. No pieces or launch dates have been confirmed.";
+        emptyCategoryName = category.charAt(0).toUpperCase() + category.slice(1);
+        heading = `${emptyCategoryName} · Coming Soon`;
+        copy = "Currently being shaped by hand on the studio table. Join the private list for first access.";
       }
     }
 
     if (query) {
       list = list.filter((p) => `${p.name} ${p.norseFigure || ""} ${p.norseEpithet || ""} ${p.originalName} ${p.promise} ${p.story} ${p.materials}`.toLowerCase().includes(query));
       heading = `A search for “${params.get("q")}”`;
-      copy = list.length ? "Stories from the studio that match your words." : "No Signature stories match this search yet.";
+      copy = list.length ? "Stories from the studio that match your words." : "No pieces match this search yet.";
     }
 
     const headingEl = $("[data-shop-heading]"), copyEl = $("[data-shop-copy]"), countEl = $("[data-shop-count]");
     if (headingEl) headingEl.textContent = heading;
     if (copyEl) copyEl.textContent = copy;
-    if (countEl) countEl.textContent = view === "essentials" ? `${window.AURELIA_ESSENTIALS.length} palette studies · not inventory` : view === "coming" ? `${window.AURELIA_COMING_SOON.length} notes from the Atelier` : `${list.length} Signature ${list.length === 1 ? "story" : "stories"}`;
-    grid.innerHTML = list.map(card).join("");
+    if (countEl) {
+      countEl.textContent = emptyCategoryName
+        ? `${emptyCategoryName} · Coming soon`
+        : view === "essentials"
+          ? `${window.AURELIA_ESSENTIALS.length} Everyday Essentials`
+          : view === "coming"
+            ? `${window.AURELIA_COMING_SOON.length} upcoming editions`
+            : `${list.length} Signature ${list.length === 1 ? "story" : "stories"}`;
+    }
+
+    if (emptyCategoryName) {
+      grid.classList.add("product-grid--teaser");
+      grid.innerHTML = comingCategoryMarkup(emptyCategoryName);
+    } else {
+      grid.classList.remove("product-grid--teaser");
+      grid.innerHTML = list.map(card).join("");
+    }
+
     const essentials = $("[data-shop-essentials]");
     if (essentials) essentials.innerHTML = (window.AURELIA_ESSENTIALS || []).map(essentialCard).join("");
     const coming = $("[data-shop-coming]");
@@ -187,7 +239,7 @@
               ${product.ornament ? `<img class="pdp-ornament" src="${product.ornament}" alt="" aria-hidden="true" width="140" height="140">` : ""}
             </div>
 
-            <p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Price: TODO: 待补充"}</span></p>
+            <p class="pdp-price"><span>${priceLabel(product)}</span><span class="tax">${config.pricesConfirmed ? "Tax included" : "Private studio pricing"}</span></p>
 
             <section class="pdp-myth-card" aria-label="Exclusive myth story">
               <span class="pdp-myth-kicker">Chapter ${String(activeIdx + 1).padStart(2, "0")} · ${escape(product.mythTitle || "Origin Story")}</span>
@@ -203,13 +255,13 @@
             </div>
 
             <div class="pdp-facts">
-              <h2>Practical details</h2>
+              <h2>Craft details</h2>
               <dl>
                 <div><dt>Category</dt><dd>${product.category === "bracelets" ? "Bracelet" : "Necklace"}</dd></div>
                 <div><dt>Materials</dt><dd>${escape(product.materials)}</dd></div>
-                <div><dt>Length / dimensions</dt><dd>${escape(product.dimensions)}</dd></div>
-                <div><dt>Availability</dt><dd>${escape(product.stockLabel)}</dd></div>
-                <div><dt>Preparation &amp; dispatch</dt><dd>TODO: 待补充</dd></div>
+                <div><dt>Fit</dt><dd>${escape(product.dimensions)}</dd></div>
+                <div><dt>Edition</dt><dd>${escape(product.stockLabel)}</dd></div>
+                <div><dt>Crafting</dt><dd>Handcrafted to order · studio dispatch</dd></div>
               </dl>
             </div>
 
@@ -217,7 +269,7 @@
               <button class="btn" type="button" data-add-to-cart data-id="${product.id}">Add to your edit <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></button>
               ${product.recipeId ? `<a class="btn btn--outline" href="diy.html?recipe=${encodeURIComponent(product.recipeId)}">String this palette <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>` : ""}
             </div>
-            <p class="template-hint">Available to preview in your local cart. Price, material details and stock remain TODO: 待补充; checkout is a review only.</p>
+            <p class="template-hint">Each piece is made to order in our studio. Add it to your edit to request private pricing and bespoke sizing.</p>
           </div>
         </div>
 

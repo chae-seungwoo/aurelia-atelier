@@ -30,7 +30,7 @@
   };
   let items = clean(readRaw());
   const formatMoney = (value) => {
-    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "TBC";
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "Price on request";
     return new Intl.NumberFormat(config.locale || "en-US", { style: "currency", currency: config.currency || "USD" }).format(Number(value));
   };
   const asLine = (row) => {
@@ -63,7 +63,7 @@
     const existing = items.find((row) => row.type !== "diy" && row.id === id);
     const next = (existing ? existing.qty : 0) + Math.max(1, Math.floor(Number(qty) || 1));
     const max = product.stock == null ? previewLimit() : Number(product.stock);
-    if (max === 0 || next > max) return { ok: false, message: `Preview limit: ${max}.` };
+    if (max === 0 || next > max) return { ok: false, message: `Small-batch limit: ${max} per inquiry.` };
     if (existing) existing.qty = next; else items.push({ id, qty: Math.max(1, Math.floor(Number(qty) || 1)) });
     persist();
     return { ok: true, message: `${product.name} added to your edit.` };
@@ -80,7 +80,7 @@
     if (!row) return { ok: false, message: "This piece is not in your edit." };
     const qty = Math.floor(Number(quantity) || 0);
     if (qty <= 0) return remove(id);
-    if (qty > previewLimit()) return { ok: false, message: `Preview limit: ${previewLimit()}.` };
+    if (qty > previewLimit()) return { ok: false, message: `Small-batch limit: ${previewLimit()} per inquiry.` };
     if (!row.type && findProduct(id)?.stock != null && qty > findProduct(id).stock) return { ok: false, message: `Only ${findProduct(id).stock} available.` };
     row.qty = qty;
     persist();

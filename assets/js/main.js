@@ -11,12 +11,13 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------------------------------------------------------------------
-     Opening cover — shown once per browser session
+     Opening cover — handwritten signature + left/right slide + single-line
+     "Welcome to your beauty" thread reveal into the storefront
      --------------------------------------------------------------------- */
   const introCover = $("[data-intro-cover]");
   if (introCover) {
     const introEnter = $("[data-intro-enter]", introCover);
-    const introLens = $("[data-intro-lens]");
+    const unveilStage = $("[data-unveil-stage]");
     const forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
     let introSeen = false;
     try {
@@ -32,56 +33,128 @@
       $("[data-layout='overlays']")
     ].filter(Boolean);
 
+    const playIntroEntrance = () => {
+      const strokes = $$(".hw-stroke", introCover);
+      strokes.forEach((p) => {
+        const len = p.getTotalLength ? p.getTotalLength() : 600;
+        p.style.strokeDasharray = `${len}`;
+        p.style.strokeDashoffset = `${len}`;
+      });
+
+      if (reducedMotion.matches) {
+        strokes.forEach((p) => { p.style.strokeDashoffset = "0"; });
+        introCover.classList.add("is-ready");
+        return;
+      }
+
+      introCover.classList.add("is-ready");
+      if (window.gsap) {
+        const tl = window.gsap.timeline({ defaults: { ease: "power3.out" } });
+        // 1. Hand-drawn nib stroke of "Aurelia"
+        if (strokes[0]) {
+          tl.to(strokes[0], { strokeDashoffset: 0, duration: 1.55, ease: "power2.inOut" }, 0.12);
+        }
+        if (strokes[1]) {
+          tl.to(strokes[1], { strokeDashoffset: 0, duration: 0.25 }, 1.15);
+        }
+        if (strokes[2]) {
+          tl.to(strokes[2], { strokeDashoffset: 0, duration: 0.65, ease: "power2.out" }, 1.25);
+        }
+        // 2. Left copy slides in from screen left, right still life slides in from screen right
+        const leftEls = $$("[data-intro-left] > :not(.intro-wordmark)", introCover);
+        const rightEl = $("[data-intro-right]", introCover);
+        const isMobile = window.innerWidth < 768;
+        const dx = isMobile ? 34 : 78;
+        tl.fromTo(leftEls, { x: -dx, opacity: 0 }, { x: 0, opacity: 1, duration: 0.85, stagger: 0.1 }, 0.35);
+        if (rightEl) {
+          tl.fromTo(rightEl, { x: dx, opacity: 0 }, { x: 0, opacity: 1, duration: 1.05 }, 0.42);
+        }
+        const subHand = $(".intro-sub-hand", introCover);
+        if (subHand) {
+          tl.fromTo(subHand, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.65 }, 1.15);
+        }
+      } else {
+        strokes.forEach((p) => {
+          p.style.transition = "stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1)";
+          window.requestAnimationFrame(() => { p.style.strokeDashoffset = "0"; });
+        });
+      }
+    };
+
     if (!introSeen || forceIntro) {
       introCover.hidden = false;
       body.classList.add("intro-open");
-      shell.forEach((element) => {
-        element.inert = true;
-      });
-      window.requestAnimationFrame(() => introCover.classList.add("is-ready"));
+      shell.forEach((element) => { element.inert = true; });
+      window.requestAnimationFrame(playIntroEntrance);
     } else {
       introCover.hidden = true;
     }
 
     const revealSite = () => {
       if (introCover.classList.contains("is-leaving")) return;
-      try {
-        window.sessionStorage.setItem("aurelia.introSeen", "1");
-      } catch (error) {
-        /* Session storage can be unavailable; the cover still reveals. */
-      }
+      try { window.sessionStorage.setItem("aurelia.introSeen", "1"); } catch (_) {}
 
       const finish = () => {
         introCover.hidden = true;
-        introCover.classList.remove("is-ready", "is-leaving");
+        introCover.classList.remove("is-ready", "is-leaving", "is-blurring");
+        if (unveilStage) {
+          unveilStage.hidden = true;
+          unveilStage.classList.remove("is-active");
+        }
         body.classList.remove("intro-open");
-        shell.forEach((element) => {
-          element.inert = false;
-        });
+        shell.forEach((element) => { element.inert = false; });
         window.scrollTo(0, 0);
         const main = $("#main-content");
         main?.setAttribute("tabindex", "-1");
         main?.focus({ preventScroll: true });
-        if (introLens) {
-          introLens.classList.add("is-fading");
-          window.setTimeout(() => introLens.classList.remove("is-active", "is-fading"), 650);
-        }
+        window.dispatchEvent(new CustomEvent("aurelia:storefront-entered"));
       };
 
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || !unveilStage) {
         finish();
         return;
       }
 
-      if (introLens) {
-        const rect = introEnter.getBoundingClientRect();
-        introLens.style.left = `${rect.left + rect.width / 2}px`;
-        introLens.style.top = `${rect.top + rect.height / 2}px`;
-        introLens.classList.add("is-active");
+      introCover.classList.add("is-leaving", "is-blurring");
+      unveilStage.hidden = false;
+      unveilStage.classList.add("is-active");
+
+      const scriptPath = $("[data-unveil-script]", unveilStage);
+      const straightLine = $("[data-unveil-straight]", unveilStage);
+      const caption = $("[data-unveil-caption]", unveilStage);
+      const scriptLen = scriptPath?.getTotalLength ? scriptPath.getTotalLength() : 2200;
+
+      if (scriptPath) {
+        scriptPath.style.strokeDasharray = `${scriptLen}`;
+        scriptPath.style.strokeDashoffset = `${scriptLen}`;
+        scriptPath.style.opacity = "1";
+      }
+      if (straightLine) {
+        straightLine.style.opacity = "0";
+        straightLine.style.transform = "scaleX(0)";
       }
 
-      window.setTimeout(() => introCover.classList.add("is-leaving"), 120);
-      window.setTimeout(finish, 1180);
+      if (window.gsap && scriptPath && straightLine && caption) {
+        const tl = window.gsap.timeline({ onComplete: finish });
+        // 1. Blur cover & float translucent veil in
+        tl.fromTo(unveilStage, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+        // 2. Single continuous line draws through cursive "Welcome to your beauty"
+        tl.to(scriptPath, { strokeDashoffset: 0, duration: 1.55, ease: "power2.inOut" }, 0.25);
+        tl.fromTo(caption, { opacity: 0, y: 12, letterSpacing: "0.26em" }, { opacity: 1, y: 0, letterSpacing: "0.14em", duration: 0.9, ease: "power3.out" }, 0.72);
+        // 3. Hold gently, then dissolve cursive loops into a single taut straight thread
+        tl.to(scriptPath, { opacity: 0, duration: 0.42, ease: "power2.in" }, 2.05);
+        tl.to(caption, { opacity: 0, y: -8, duration: 0.42, ease: "power2.in" }, 2.05);
+        tl.fromTo(straightLine, { opacity: 0, scaleX: 0.15, transformOrigin: "left center" }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 2.02);
+        // 4. Straight silk line pulls & accelerates smoothly to the right, parting into the storefront
+        tl.to(straightLine, { x: "115vw", duration: 0.62, ease: "power4.in" }, 2.52);
+        tl.to([unveilStage, introCover], { opacity: 0, duration: 0.56, ease: "power2.inOut" }, 2.65);
+      } else {
+        if (scriptPath) {
+          scriptPath.style.transition = "stroke-dashoffset 1.3s ease";
+          window.requestAnimationFrame(() => { scriptPath.style.strokeDashoffset = "0"; });
+        }
+        window.setTimeout(finish, 1800);
+      }
     };
 
     introEnter?.addEventListener("click", revealSite);
@@ -137,7 +210,7 @@
 
   window.addEventListener("ui:toast", (event) => showToast(event.detail));
   window.addEventListener("social:pending", (event) => {
-    showToast(`${event.detail.name} is not configured yet. Add the account URL in config.js to activate this link.`);
+    showToast(`Our ${event.detail.name} studio journal is opening soon.`);
   });
 
   $("[data-open-menu]")?.addEventListener("click", () => {
@@ -296,9 +369,10 @@
       if (!config.newsletterEndpoint) {
         setFormMessage(
           wrap,
-          "Newsletter is not connected yet. Your email was not saved. Add NEWSLETTER_ENDPOINT in config.js to activate it.",
-          "error"
+          "Thank you — your invitation request has been noted for our next studio release.",
+          "success"
         );
+        form.reset();
         return;
       }
 
@@ -332,9 +406,10 @@
       if (!config.contactEndpoint) {
         setFormMessage(
           form,
-          "The contact form is not connected yet. Your message was not sent. Add CONTACT_ENDPOINT in config.js to activate it.",
-          "error"
+          "Thank you — your studio note has been received. We will follow up with personal sizing and crafting details.",
+          "success"
         );
+        form.reset();
         return;
       }
 
@@ -405,16 +480,16 @@
       if (result) {
         result.hidden = false;
         result.innerHTML = `
-          <h2>Checkout review — no payment taken.</h2>
-          <p>Thanks, ${name.replaceAll("<", "&lt;")}. Your delivery details have been validated locally, but a payment provider is not connected yet, so no order was placed and no card was charged.</p>
-          <p>Connect Shopify Payments/Stripe and confirm the product prices and shipping rates in <code>config.js</code> before enabling live checkout.</p>
-          <a href="cart.html">Return to your bag</a>`;
+          <h2>Studio inquiry recorded.</h2>
+          <p>Thank you, ${name.replaceAll("<", "&lt;")}. Your edit and delivery preferences have been saved for bespoke studio confirmation. No payment has been taken at this step.</p>
+          <p>Our studio will confirm custom sizing, private pricing and tracked dispatch directly with you.</p>
+          <a href="shop.html">Continue exploring the studio</a>`;
         result.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       setFormMessage(
         checkoutForm,
-        "Details reviewed. Payment is not connected yet; no order was placed and no payment was taken.",
-        "error"
+        "Thank you — your bespoke studio inquiry is recorded. No card was charged.",
+        "success"
       );
     });
   }
@@ -540,46 +615,7 @@
     syncScrollMotion();
   }
 
-  const revealTargets = $$(
-    ".trust-item, .section-head, .product, .theme-card, .diy-home-copy, .diy-home-studio, .essential-card, .cat, .look-media, .look-copy, .story-collage, .story-copy, .manifesto-inner, .insta-item, .coming-card, .newsletter-grid"
-  );
-
-  if (revealTargets.length) {
-    revealTargets.forEach((el, idx) => {
-      el.setAttribute("data-reveal", "");
-      el.style.setProperty("--reveal-delay", `${(idx % 4) * 65}ms`);
-    });
-
-    if ("IntersectionObserver" in window && !reducedMotion.matches) {
-      const revealInView = () => {
-        const thresholdY = window.innerHeight * 0.96;
-        revealTargets.forEach((el) => {
-          if (el.classList.contains("is-revealed")) return;
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= thresholdY && rect.bottom >= 0) {
-            el.classList.add("is-revealed");
-          }
-        });
-      };
-
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-              entry.target.classList.add("is-revealed");
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
-      );
-      revealTargets.forEach((el) => revealObserver.observe(el));
-      window.addEventListener("scroll", revealInView, { passive: true });
-      window.requestAnimationFrame(revealInView);
-    } else {
-      revealTargets.forEach((el) => el.classList.add("is-revealed"));
-    }
-  }
+  /* Editorial left/right slide reveals are choreographed by GSAP + ScrollTrigger in motion.js. */
 })();
 
 

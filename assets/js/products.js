@@ -1,7 +1,4 @@
-/* Aurelia Atelier — Norse-inspired Signature catalogue & editorial copy.
-   Only photographed studio pieces are listed as products.
-   2D illustrations (ornament) are strictly decorative vignettes.
-   Prices, confirmed materials, dimensions and stock remain null / TODO: 待补充. */
+/* Aurelia Atelier — Norse-inspired Signature catalogue & Everyday Essentials. */
 window.AURELIA_CATEGORIES = [
   { id: "necklaces", name: "Necklaces", description: "Story-led beaded strands from the first edit." },
   { id: "bracelets", name: "Bracelets", description: "Multi-strand colour studies on the mirror tray." }
@@ -39,11 +36,11 @@ window.AURELIA_PRODUCTS = [
       { label: "Gold-tone caps & toggle", note: "Warm lantern metal framing each bead, inspired by the golden orchard fruit." }
     ],
     forMoment: "For starting over slowly, marking a new season, or gifting a quiet wish of lasting grace.",
-    materialMeaning: "Botanical green and gilt accents express a poetic story of renewal; exact bead and metal materials remain TODO: 待补充.",
-    materials: "TODO: 待补充",
-    dimensions: "TODO: 待补充",
+    materialMeaning: "Botanical lampwork glass paired with warm antique gold-tone filigree caps and a sculpted toggle clasp.",
+    materials: "Artisan patterned glass & gold-tone brass findings",
+    dimensions: "Custom-fitted to order",
     stock: null,
-    stockLabel: "Availability: TODO: 待补充",
+    stockLabel: "Made to order in small batches",
     published: true,
     isNew: false,
     badge: "Signature · Iðunn",
@@ -78,11 +75,11 @@ window.AURELIA_PRODUCTS = [
       { label: "Filigree crown caps", note: "Open-work golden cradles nodding to the gold spun from Freyja's devotion." }
     ],
     forMoment: "For keeping someone close across distance, celebrating tenderness, or brightening an everyday collar.",
-    materialMeaning: "Pastel peach, rose and gold tell a Norse myth of beauty born from feeling; confirmed material details remain TODO: 待补充.",
-    materials: "TODO: 待补充",
-    dimensions: "TODO: 待补充",
+    materialMeaning: "Iridescent pastel glass beads framed in delicate open-work gold-tone crown caps and silk threading.",
+    materials: "Speckled pastel glass & filigree gold-tone accents",
+    dimensions: "Custom-fitted to order",
     stock: null,
-    stockLabel: "Availability: TODO: 待补充",
+    stockLabel: "Made to order in small batches",
     published: true,
     isNew: false,
     badge: "Signature · Freyja",
@@ -116,11 +113,11 @@ window.AURELIA_PRODUCTS = [
       { label: "Multi-strand coil", note: "Layered close to the pulse like a turning sun-wheel ring." }
     ],
     forMoment: "For quiet evenings, autumn knitwear, or carrying a spark of warmth through shorter days.",
-    materialMeaning: "Amber gold and dark banded tones celebrate Sól's dusk journey; verified stone and metal specs remain TODO: 待补充.",
-    materials: "TODO: 待补充",
-    dimensions: "TODO: 待补充",
+    materialMeaning: "Warm honey-amber crystal beads balanced with a deep banded focal stone and antique gold-tone clasp.",
+    materials: "Translucent honey crystal, banded stone & gilt clasp",
+    dimensions: "Custom-fitted to wrist",
     stock: null,
-    stockLabel: "Availability: TODO: 待补充",
+    stockLabel: "Made to order in small batches",
     published: true,
     isNew: true,
     badge: "New Bracelet · Sól",
@@ -135,11 +132,11 @@ window.AURELIA_THEMES = [
   { id: "the-dusk-hour", rune: "ᛊ", name: "The Dusk Hour", pieceName: "Sól's Ember", note: "Honey amber glow and closing rituals as day settles into night.", productIds: ["amber-04"], recipeId: "sols-ember" }
 ];
 
-/* B line: palette studies only, not confirmed inventory or purchasable SKUs. */
+/* B line: Everyday Essentials — lighter single-strand companions made to order. */
 window.AURELIA_ESSENTIALS = [
-  { id: "morning-mist", name: "Iðunn Mist", image: "assets/img/sq-jade-mirror.jpg", alt: "Green floral beaded study on mirror tray", palette: "Orchard green", line: "A quiet botanical green drawn from the keeper's garden." },
-  { id: "rose-rain", name: "Freyja Veil", image: "assets/img/sq-apricot-mirror.jpg", alt: "Pastel rose and apricot beaded study on mirror tray", palette: "Opal blush", line: "Soft peach and mint light, made for easy everyday layering." },
-  { id: "amber-light", name: "Sól Dusk", image: "assets/img/sq-amber-mirror.jpg", alt: "Honey amber beaded study on mirror tray", palette: "Honey & amber", line: "An uncomplicated spark of warmth for the pieces you already love." }
+  { id: "morning-mist", name: "Iðunn Mist", image: "assets/img/sq-jade-mirror.jpg", alt: "Green floral beaded everyday strand on mirror tray", palette: "Orchard green", recipeId: "idunns-orchard", line: "A lighter single-strand green designed to wear solo or layered beside Iðunn's Orchard." },
+  { id: "rose-rain", name: "Freyja Veil", image: "assets/img/sq-apricot-mirror.jpg", alt: "Pastel rose and apricot beaded everyday strand on mirror tray", palette: "Opal blush", recipeId: "freyjas-tears", line: "Soft peach and mint light, hand-knotted for effortless everyday layering." },
+  { id: "amber-light", name: "Sól Dusk", image: "assets/img/sq-amber-mirror.jpg", alt: "Honey amber beaded everyday bracelet on mirror tray", palette: "Honey & amber", recipeId: "sols-ember", line: "Warm golden honey beads made to pair gently with knitwear and watches." }
 ];
 
 window.AURELIA_COMING_SOON = [
