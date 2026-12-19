@@ -301,14 +301,43 @@ body:not(.studio-body) .product:hover .product-media > img {
   transform: scale(1.045);
 }
 
-.signature-card--sketch .product-media {
-  background: #f3ecdf;
+@media (min-width: 960px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  body:not(.studio-body) .theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
 }
 
-.signature-card--sketch .product-media > img {
-  mix-blend-mode: multiply;
-  object-fit: contain;
-  padding: 12px;
+@media (max-width: 959px) and (min-width: 641px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop,
+  body:not(.studio-body) .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+.ornament-float--newsletter {
+  left: -30px;
+  bottom: -24px;
+  width: clamp(140px, 16vw, 210px);
+  opacity: 0.34;
+  animation-delay: -2s;
+}
+
+/* --------------------------------------------------------------------------
+   Product Detail Page — Exclusive Norse Myth Chapter & Ornament
+   -------------------------------------------------------------------------- */
+body:not(.studio-body) .pdp-main img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-rune-line {
@@ -327,43 +356,6 @@ body:not(.studio-body) .product:hover .product-media > img {
   font-size: 13px;
   line-height: 1;
   color: var(--gold);
-}
-
-@media (min-width: 1120px) {
-  body:not(.studio-body) .product-grid--three,
-  body:not(.studio-body) .product-grid--shop {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-  }
-}
-
-@media (max-width: 1119px) and (min-width: 641px) {
-  body:not(.studio-body) .product-grid--three,
-  body:not(.studio-body) .product-grid--shop {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Product Detail Page — Exclusive Norse Myth Chapter & Ornament
-   -------------------------------------------------------------------------- */
-body:not(.studio-body) .pdp-main img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pdp-main--sketch {
-  background: #f3ecdf;
-  border: 1px solid rgba(169, 133, 82, 0.24);
-}
-
-.pdp-main--sketch img {
-  mix-blend-mode: multiply;
-  object-fit: contain !important;
-  padding: 24px;
 }
 
 [data-pdp-main].is-swapping {
