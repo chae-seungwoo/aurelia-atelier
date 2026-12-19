@@ -106,6 +106,20 @@
     return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
+  function roundedRectPath(g, x, y, w, h, r) {
+    if (typeof g.roundRect === "function") {
+      g.roundRect(x, y, w, h, r);
+      return;
+    }
+    const rr = Math.min(r, w / 2, h / 2);
+    g.moveTo(x + rr, y);
+    g.arcTo(x + w, y, x + w, y + h, rr);
+    g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr);
+    g.arcTo(x, y, x + w, y, rr);
+    g.closePath();
+  }
+
   /* ── Photorealistic Retina Jewel Bead Sprite Cache (rendered ONCE per bead!) */
   const spriteCache = new Map();
   function getBeadSprite(id) {
@@ -127,9 +141,9 @@
     g.save();
     g.beginPath();
     if (kind === "spacer") {
-      g.roundRect(cx - R * 0.56, cy - R * 0.96, R * 1.12, R * 1.92, R * 0.42);
+      roundedRectPath(g, cx - R * 0.56, cy - R * 0.96, R * 1.12, R * 1.92, R * 0.42);
     } else if (kind === "cube") {
-      g.roundRect(cx - R * 0.86, cy - R * 0.86, R * 1.72, R * 1.72, R * 0.28);
+      roundedRectPath(g, cx - R * 0.86, cy - R * 0.86, R * 1.72, R * 1.72, R * 0.28);
     } else if (kind === "pearl") {
       g.ellipse(cx, cy, R * 0.98, R * 0.86, -0.14, 0, TAU);
     } else if (kind === "charm") {
@@ -404,6 +418,23 @@
     }
   }
 
+  function celebrate(cx, cy) {
+    const palette = ["#c9a46a", "#e3b4aa", "#6d8064", "#faf6ee", "#dda076"];
+    for (let i = 0; i < 42; i++) {
+      const a = -Math.PI * (0.15 + Math.random() * 0.7);
+      const spd = 3 + Math.random() * 6.5;
+      sparks.push({
+        x: cx + (Math.random() - 0.5) * 40,
+        y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 2.5,
+        r: 2 + Math.random() * 2.8,
+        life: 1.35 + Math.random() * 0.4,
+        col: palette[i % palette.length]
+      });
+    }
+  }
+
   function drawBeadOn(g, id, x, y, r, angle = 0, scale = 1, alpha = 1, lift = 2) {
     const sp = getBeadSprite(id);
     const drawR = r * scale;
@@ -514,7 +545,7 @@
       const cg = ctx.createLinearGradient(-10, -5, 10, 5);
       cg.addColorStop(0, "#fff2cc"); cg.addColorStop(0.5, "#c5984b"); cg.addColorStop(1, "#6c4c1c");
       ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.roundRect(-10, -4.5, 20, 9, 4.5); ctx.fill();
+      ctx.beginPath(); roundedRectPath(ctx, -10, -4.5, 20, 9, 4.5); ctx.fill();
       ctx.strokeStyle = "#faf6ee"; ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
       ctx.restore();
@@ -755,8 +786,18 @@
     $("[data-pop-name]").textContent = b?.name || "Bead";
     $$("[data-pop-size]").forEach((btn) => btn.classList.toggle("is-active", Number(btn.dataset.popSize) === node.mm));
     popEl.hidden = false;
-    popEl.style.left = `${clamp(node.x, 128, Math.max(130, stageW - 128))}px`;
-    popEl.style.top = `${clamp(node.y - (node.rPx || 16), 72, Math.max(80, stageH - 70))}px`;
+    const popW = popEl.offsetWidth || 236;
+    const popH = popEl.offsetHeight || 38;
+    const r = node.rPx || 16;
+    const pad = 10;
+    const topMin = 54;
+    const bottomMax = Math.max(topMin + 4, stageH - popH - 60);
+    const left = clamp(Math.round(node.x - popW / 2), pad, Math.max(pad, stageW - popW - pad));
+    let top = Math.round(node.y - r - popH - 14);
+    if (top < topMin) top = Math.round(node.y + r + 14);
+    top = clamp(top, topMin, bottomMax);
+    popEl.style.left = `${left}px`;
+    popEl.style.top = `${top}px`;
   }
   function closePop() {
     selectedUid = null;
@@ -822,7 +863,7 @@
     const m = cordMetrics();
     const u = clamp((lx - m.x0) / m.span, 0, 1);
     const cp = pointOnCord(u);
-    if (Math.abs(ly - cp.y) > 76) return null;
+    if (Math.abs(ly - cp.y) > Math.max(92, stageH * 0.24)) return null;
     let idx = 0;
     while (idx < strand.length && strand[idx].tx < lx) idx++;
     return idx;
@@ -832,6 +873,7 @@
     const btn = e.target.closest("[data-bead-btn]");
     if (!btn || drag) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    stageRect = stageEl.getBoundingClientRect();
     const id = btn.dataset.beadBtn;
     const def = findBead(id);
     if (e.pointerType !== "touch") e.preventDefault();
@@ -846,6 +888,12 @@
       gx: e.clientX, gy: e.clientY,
       snapIndex: null
     };
+  });
+
+  railEl.addEventListener("click", (e) => {
+    if (e.detail !== 0) return; // keyboard Enter/Space activation only (pointer handled above)
+    const btn = e.target.closest("[data-bead-btn]");
+    if (btn) flyAddFromButton(btn.dataset.beadBtn, btn);
   });
 
   stageEl.addEventListener("pointerdown", (e) => {
@@ -1002,7 +1050,12 @@
     const tabBtn = e.target.closest("[data-cat]");
     if (tabBtn) {
       catFilter = tabBtn.dataset.cat;
-      $$("[data-cat]").forEach((b) => b.classList.toggle("is-active", b.dataset.cat === catFilter));
+      $$("[data-cat]").forEach((b) => {
+        const active = b.dataset.cat === catFilter;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      railEl.scrollLeft = 0;
       renderTray();
       return;
     }
@@ -1104,9 +1157,7 @@
       say(res.message);
       if (res.ok) {
         window.dispatchEvent(new CustomEvent("ui:toast", { detail: res.message }));
-        if (window.confetti) {
-          window.confetti({ particleCount: 52, spread: 64, origin: { y: 0.7 }, colors: ["#c9a46a", "#e3b4aa", "#6d8064", "#faf6ee"] });
-        }
+        celebrate(stageRect.left + stageW * 0.5, stageRect.top + stageH * 0.55);
       }
     }
   });
@@ -1138,7 +1189,18 @@
 
   /* ── Boot ──────────────────────────────────────────────────────────────── */
   resize();
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => {
+    resize();
+    if (selectedUid) {
+      const node = strand.find((b) => b.uid === selectedUid);
+      if (node) openPop(node);
+      else closePop();
+    }
+  });
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => resize()).observe(stageEl);
+  }
+  closePop();
   renderCords();
   renderTray();
 

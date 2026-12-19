@@ -32,6 +32,6 @@ window.AURELIA_CONFIG = {
     methods: []
   },
 
-  policiesUpdated: "Draft — requires business and legal review"
+  policiesUpdated: "2026"
 };
 
