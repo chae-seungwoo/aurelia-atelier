@@ -12,7 +12,7 @@
   const priceLabel = (product) => (product.price == null ? "Price TBC" : money(product.price));
 
   const card = (product) => `
-    <article class="product signature-card${product.isSketch ? " signature-card--sketch" : ""}">
+    <article class="product signature-card">
       <a class="product-media" href="${href(product)}" aria-label="Read the myth of ${escape(product.name)}">
         <img src="${product.image}" alt="${escape(product.alt || product.name)}" width="909" height="682" loading="lazy" data-product-id="${escape(product.id)}">
         <span class="badge">${escape(product.badge)}</span>
@@ -28,14 +28,18 @@
       </div>
       <div class="product-meta">
         <span>${product.category === "bracelets" ? "Bracelet" : "Necklace"}</span>
-        <span>${product.isSketch ? "Archival 2D study" : "Read myth →"}</span>
+        <span>Read myth →</span>
       </div>
     </article>`;
 
   const essentialCard = (item) => `
     <article class="essential-card"><img src="${item.image}" alt="${escape(item.alt)}" width="682" height="682" loading="lazy"><div><p class="eyebrow">Essentials · palette study</p><h3>${escape(item.name)}</h3><p>${escape(item.line)}</p><p class="essential-tbc">Price, material &amp; availability: TODO: 待补充</p><a class="link" href="diy.html">Try this palette in Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>`;
 
-  const themeCard = (theme) => `<a class="theme-card" href="shop.html?theme=${encodeURIComponent(theme.id)}"><span class="theme-index">Norse mood</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Explore the stories →</span></a>`;
+  const themeCard = (theme) => {
+    const pid = (theme.productIds || [])[0];
+    const target = pid ? `product.html?id=${encodeURIComponent(pid)}` : `shop.html?theme=${encodeURIComponent(theme.id)}`;
+    return `<a class="theme-card" href="${target}"><span class="theme-index"><span class="rune-glyph" aria-hidden="true">${escape(theme.rune || "✧")}</span> ${escape(theme.pieceName || "One story")}</span><h3>${escape(theme.name)}</h3><p>${escape(theme.note)}</p><span class="theme-link">Read this story →</span></a>`;
+  };
 
   function renderHome() {
     const featured = $("[data-featured-products]");
@@ -58,7 +62,7 @@
     const query = (params.get("q") || "").trim().toLowerCase();
     let list = products();
     let heading = "Stories woven from the North";
-    let copy = "Four pieces named after Norse legend — click any piece to read its exclusive myth, bead symbolism, and craft recipe.";
+    let copy = "Three photographed pieces, each paired with its own unique Norse legend, bead symbolism, and craft recipe.";
 
     if (view === "coming") {
       list = [];
@@ -85,7 +89,7 @@
       list = products().filter((p) => p.category === category);
       if (category === "necklaces") {
         heading = "Signature necklaces";
-        copy = "Orchard green, dawn opal, and briar rose — each anchored in its own Norse tale.";
+        copy = "Iðunn's Orchard and Freyja's Tears — two necklaces anchored in their own Norse tales.";
       } else if (category === "bracelets") {
         heading = "Bracelets";
         copy = "Sól's Ember opens our bracelet shelf — late honey light coiled close to the wrist.";
@@ -165,12 +169,12 @@
 
         <div class="pdp-grid">
           <div class="pdp-gallery">
-            <div class="pdp-main${product.isSketch ? " pdp-main--sketch" : ""}">
+            <div class="pdp-main">
               <img src="${gallery[0]}" alt="${escape(product.alt)}" width="1024" height="682" data-pdp-main data-product-id="${escape(product.id)}">
               <span class="badge pdp-badge">${escape(product.badge)}</span>
             </div>
             ${gallery.length > 1 ? `<div class="pdp-thumbs">${gallery.map((src, i) => `<button class="pdp-thumb${i === 0 ? " is-active" : ""}" type="button" data-pdp-thumb data-full="${src}" aria-label="View image ${i + 1}"><img src="${src}" alt="" width="300" height="300"></button>`).join("")}</div>` : ""}
-            <p class="pdp-note">${product.isSketch ? "Hand-drawn 2D archival study · new mirror-tray photograph pending" : "Mirror-tray studio photograph · colour may vary slightly in natural light"}</p>
+            <p class="pdp-note">Mirror-tray studio photograph · colour may vary slightly in natural light</p>
           </div>
 
           <div class="pdp-info">

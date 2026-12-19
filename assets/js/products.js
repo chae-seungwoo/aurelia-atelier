@@ -1,4 +1,6 @@
 /* Aurelia Atelier — Norse-inspired Signature catalogue & editorial copy.
+   Only photographed studio pieces are listed as products.
+   2D illustrations (ornament) are strictly decorative vignettes.
    Prices, confirmed materials, dimensions and stock remain null / TODO: 待补充. */
 window.AURELIA_CATEGORIES = [
   { id: "necklaces", name: "Necklaces", description: "Story-led beaded strands from the first edit." },
@@ -45,8 +47,7 @@ window.AURELIA_PRODUCTS = [
     published: true,
     isNew: false,
     badge: "Signature · Iðunn",
-    sortOrder: 1,
-    themes: ["slow-down", "good-wishes"]
+    sortOrder: 1
   },
   {
     id: "apricot-03",
@@ -85,8 +86,7 @@ window.AURELIA_PRODUCTS = [
     published: true,
     isNew: false,
     badge: "Signature · Freyja",
-    sortOrder: 2,
-    themes: ["self-kindness", "good-wishes", "wind-down"]
+    sortOrder: 2
   },
   {
     id: "amber-04",
@@ -124,47 +124,15 @@ window.AURELIA_PRODUCTS = [
     published: true,
     isNew: true,
     badge: "New Bracelet · Sól",
-    sortOrder: 3,
-    themes: ["wind-down", "good-wishes"]
-  },
-  {
-    id: "rose-01",
-    originalName: "Rosé Garden",
-    name: "Nanna's Rose",
-    norseEpithet: "Archival Plate · New Photo Soon",
-    norseFigure: "Nanna · Lady of Devotion & Twilight Briar",
-    rune: "ᚾ",
-    recipeId: "nannas-rose",
-    ornament: "assets/img/illust-nanna.jpg",
-    line: "signature",
-    category: "necklaces",
-    price: null,
-    image: "assets/img/illust-nanna.jpg",
-    gallery: [
-      "assets/img/illust-nanna.jpg"
-    ],
-    isSketch: true,
-    alt: "Hand-drawn 2D botanical archival sketch of a rose-toned beaded necklace with wild Nordic briar roses",
-    promise: "A quiet vow of rose light, currently presented as an archival studio sketch.",
-    mythTitle: "The Wild Rose of Breiðablik",
-    story: "Quietly remembered beside bright Baldr in the hall of Breiðablik, Nanna embodies gentleness that does not bend under sorrow. Where loud sagas spoke of iron and thunder, poets whispered of the pale briar rose blooming stubbornly along stone walls after frost. Until our new mirror-tray photograph replaces the earlier draft image, Nanna's Rose is presented here as a hand-drawn archival plate — a study in dusty rose, berry light, and warm gilt spacers.",
-    symbolism: [
-      { label: "Dusty briar rose", note: "Soft colour blooming quietly along the weathered edges of the north." },
-      { label: "Delicate gilt spacers", note: "Small measured pauses of light threading devotion bead by bead." },
-      { label: "Archival botanical plate", note: "Hand-drawn 2D study standing in while the new mirror-tray photography is prepared." }
-    ],
-    forMoment: "For a tender promise, a personal keepsake, or a softer way to begin the day.",
-    materialMeaning: "Rose and warm brass embody a story of quiet devotion; confirmed materials, size and new photo remain TODO: 待补充.",
-    materials: "TODO: 待补充",
-    dimensions: "TODO: 待补充",
-    stock: null,
-    stockLabel: "New mirror photo pending · TODO: 待补充",
-    published: true,
-    isNew: false,
-    badge: "Archival Sketch · Nanna",
-    sortOrder: 4,
-    themes: ["self-kindness", "slow-down"]
+    sortOrder: 3
   }
+];
+
+/* One story = one unique piece (no duplicates across themes). */
+window.AURELIA_THEMES = [
+  { id: "the-orchard", rune: "ᛇ", name: "The Orchard", pieceName: "Iðunn's Orchard", note: "Green glass, quiet renewal, a softer pace between plans.", productIds: ["jade-02"], recipeId: "idunns-orchard" },
+  { id: "dawn-tears", rune: "ᚠ", name: "Dawn & Devotion", pieceName: "Freyja's Tears", note: "Pastel opal mist and tender gold spun from morning dew.", productIds: ["apricot-03"], recipeId: "freyjas-tears" },
+  { id: "the-dusk-hour", rune: "ᛊ", name: "The Dusk Hour", pieceName: "Sól's Ember", note: "Honey amber glow and closing rituals as day settles into night.", productIds: ["amber-04"], recipeId: "sols-ember" }
 ];
 
 /* B line: palette studies only, not confirmed inventory or purchasable SKUs. */
@@ -172,13 +140,6 @@ window.AURELIA_ESSENTIALS = [
   { id: "morning-mist", name: "Iðunn Mist", image: "assets/img/sq-jade-mirror.jpg", alt: "Green floral beaded study on mirror tray", palette: "Orchard green", line: "A quiet botanical green drawn from the keeper's garden." },
   { id: "rose-rain", name: "Freyja Veil", image: "assets/img/sq-apricot-mirror.jpg", alt: "Pastel rose and apricot beaded study on mirror tray", palette: "Opal blush", line: "Soft peach and mint light, made for easy everyday layering." },
   { id: "amber-light", name: "Sól Dusk", image: "assets/img/sq-amber-mirror.jpg", alt: "Honey amber beaded study on mirror tray", palette: "Honey & amber", line: "An uncomplicated spark of warmth for the pieces you already love." }
-];
-
-window.AURELIA_THEMES = [
-  { id: "slow-down", name: "The Orchard", note: "Green glass, quiet renewal, a softer pace between plans.", productIds: ["jade-02", "rose-01"], recipeId: "idunns-orchard" },
-  { id: "wind-down", name: "The Dusk Hour", note: "Amber glow and closing rituals as day settles into night.", productIds: ["amber-04", "apricot-03"], recipeId: "sols-ember" },
-  { id: "good-wishes", name: "Tokens of Light", note: "Gifts shaped after Norse stories of warmth and blessing.", productIds: ["apricot-03", "amber-04", "jade-02"], recipeId: "freyjas-tears" },
-  { id: "self-kindness", name: "A Gentle Vow", note: "Pastel dew and briar rose for quiet moments of your own.", productIds: ["apricot-03", "rose-01"], recipeId: "nannas-rose" }
 ];
 
 window.AURELIA_COMING_SOON = [

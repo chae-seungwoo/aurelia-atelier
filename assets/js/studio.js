@@ -457,13 +457,13 @@
     stageRect = stage.getBoundingClientRect();
     const r = stageRect;
     const narrow = r.width < 640;
-    const margin = narrow ? 34 : Math.max(70, r.width * 0.1);
-    const pinY = r.top + Math.max(narrow ? 34 : 50, r.height * (narrow ? 0.12 : 0.16));
+    const margin = narrow ? 30 : Math.max(64, r.width * 0.09);
+    const pinY = r.top + Math.max(narrow ? 28 : 38, r.height * (narrow ? 0.12 : 0.14));
     const left = { x: r.left + margin, y: pinY };
     const right = { x: r.right - margin, y: pinY };
     const span = Math.max(120, right.x - left.x);
-    const maxSag = Math.max(50, r.top + r.height * 0.84 - pinY - 24);
-    const sag = Math.min(maxSag, span * (narrow ? 0.85 : 0.34)) * 0.8;
+    const maxSag = Math.max(46, r.top + r.height * 0.8 - pinY - 22);
+    const sag = Math.min(maxSag, span * (narrow ? 0.8 : 0.3)) * 0.78;
     const len = span * (1 + (8 / 3) * Math.pow(sag / span, 2));
     const oldTotal = rope.total;
 

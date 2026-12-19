@@ -57,12 +57,6 @@ window.AURELIA_RECIPES = [
     name: "Sól's Ember",
     note: "Honey amber inclusions anchored by a deep banded eclipse eye.",
     sequence: ["honey-note", "art-amber-foil", "acc-gold-spacer", "art-amber-foil", "acc-brass-cube", "art-tiger-eye", "acc-filigree", "art-amber-foil", "warm-sand", "art-amber-foil", "acc-gold-spacer", "honey-note"]
-  },
-  {
-    id: "nannas-rose",
-    name: "Nanna's Rose",
-    note: "Wild briar rose, twilight berry, and soft cream with warm brass punctuation.",
-    sequence: ["rose-cloud", "art-rose-quartz", "acc-gold-spacer", "blush-petal", "pearl-cream", "art-rose-quartz", "acc-gold-spacer", "burgundy-plum", "rose-cloud", "acc-baroque", "blush-petal", "rose-cloud"]
   }
 ];
 
