@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/styles-v3.css">
   <link rel="stylesheet" href="assets/css/motion.css">
-  <link rel="stylesheet" href="assets/css/studio.css">
+  <link rel="stylesheet" href="assets/css/studio.css?v=9">
 </head>
 <body data-page="diy" class="studio-body">
   <div class="st-app" data-studio>
@@ -105,15 +105,15 @@
     <section class="st-tray" aria-label="Bead library">
       <div class="st-tray-bar">
         <div class="st-tabs" data-tabs role="tablist" aria-label="Bead types">
-          <button class="st-tab is-active" type="button" role="tab" data-cat="all">All</button>
-          <button class="st-tab" type="button" role="tab" data-cat="plain">Plain</button>
-          <button class="st-tab" type="button" role="tab" data-cat="artisan">Artisan</button>
-          <button class="st-tab" type="button" role="tab" data-cat="accent">Gold &amp; Pearl</button>
+          <button class="st-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="bead-rail" data-cat="all">All</button>
+          <button class="st-tab" type="button" role="tab" aria-selected="false" aria-controls="bead-rail" data-cat="plain">Plain</button>
+          <button class="st-tab" type="button" role="tab" aria-selected="false" aria-controls="bead-rail" data-cat="artisan">Artisan</button>
+          <button class="st-tab" type="button" role="tab" aria-selected="false" aria-controls="bead-rail" data-cat="accent">Gold &amp; Pearl</button>
         </div>
         <div class="st-cord-dots" data-cords role="radiogroup" aria-label="Silk cord colour"></div>
       </div>
 
-      <div class="st-rail" data-rail role="list" aria-label="Drag a bead up onto the silk cord or tap to thread"></div>
+      <div class="st-rail" id="bead-rail" data-rail role="list" aria-label="Drag a bead up onto the silk cord or tap to thread"></div>
     </section>
   </div>
 
@@ -122,16 +122,14 @@
 
   <div data-layout="overlays"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/products.js"></script>
-  <script src="assets/js/diy-data.js"></script>
+  <script src="assets/js/diy-data.js?v=9"></script>
   <script src="assets/js/store.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="assets/js/cart-ui.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/motion.js"></script>
-  <script src="assets/js/studio.js"></script>
+  <script src="assets/js/studio.js?v=9"></script>
 </body>
 </html>
