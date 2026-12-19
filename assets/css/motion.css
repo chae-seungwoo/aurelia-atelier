@@ -214,6 +214,52 @@ body:not(.studio-body) .link:hover::after {
   box-shadow: 0 14px 28px -12px rgba(37, 38, 31, 0.35);
 }
 
+/* Refined responsive catalog & gallery layouts for new photography */
+@media (min-width: 1120px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 26px;
+  }
+}
+
+@media (max-width: 1119px) and (min-width: 641px) {
+  body:not(.studio-body) .product-grid--three,
+  body:not(.studio-body) .product-grid--shop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+
+body:not(.studio-body) .pdp-thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 10px;
+}
+
+body:not(.studio-body) .pdp-thumb img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+body:not(.studio-body) .insta-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+body:not(.studio-body) .cat-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body:not(.studio-body) .pdp-main img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 /* Reduced motion guard */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
